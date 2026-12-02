@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="BatteryCharging" clip-path="url(#clip0_0_273)">
+<g id="Vector">
+</g>
+<path id="Vector_2" d="M2.49976 4.99991H15.6248C16.3151 4.99991 16.8748 5.55955 16.8748 6.24991V13.7499C16.8748 14.4403 16.3151 14.9999 15.6248 14.9999H2.49976C1.8094 14.9999 1.24976 14.4403 1.24976 13.7499V6.24991C1.24976 5.55955 1.8094 4.99991 2.49976 4.99991Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#059669"/>
+<path id="Vector_3" d="M19.3748 7.49991V12.4999" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#059669"/>
+<path id="Vector_4" d="M9.06226 12.4999L10.3123 9.99991H7.81226L9.06226 7.49991" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#059669"/>
+</g>
+<defs>
+<clipPath id="clip0_0_273">
+<rect width="20" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

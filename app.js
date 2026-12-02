@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line, .att-card, .strip-tile, .tab';
+  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .fsearch, .tab';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -46,13 +46,14 @@
     toastTimer = setTimeout(() => toast.classList.remove('is-on'), 1800);
   }
 
-  // ---- Snapping rails with a pager (Needs attention, offers): pager follows the card in front; dots scroll to a card ----
-  function railPager(track, dots) {
-    const items = [...track.children];
-    const step = () => items[1].offsetLeft - items[0].offsetLeft;
+  // ---- Snapping rails with a pager (Needs attention, offers): pager follows the card in front; dots scroll to a card.
+  // refresh() rebuilds the dots when the rail's cards change (debug menu).
+  function railPager(track, pagerEl) {
+    let items = [], dots = [];
+    const step = () => (items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : 1);
     const activeIndex = () => {
       const max = track.scrollWidth - track.clientWidth;
-      if (track.scrollLeft >= max - 2) return items.length - 1;
+      if (max > 0 && track.scrollLeft >= max - 2) return items.length - 1;
       return Math.round(track.scrollLeft / step());
     };
     const sync = () => {
@@ -60,14 +61,156 @@
       dots.forEach((d, k) => { d.classList.toggle('is-active', k === i); d.setAttribute('aria-selected', k === i); });
     };
     track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
-    dots.forEach((d, k) => d.addEventListener('click', () => track.scrollTo({ left: k * step(), behavior: 'smooth' })));
-    sync();
+    const refresh = () => {
+      items = [...track.children];
+      pagerEl.innerHTML = items.map((_, k) => `<button class="dot" aria-label="Item ${k + 1}"></button>`).join('');
+      dots = [...pagerEl.children];
+      dots.forEach((d, k) => d.addEventListener('click', () => track.scrollTo({ left: k * step(), behavior: 'smooth' })));
+      pagerEl.hidden = items.length < 2;
+      track.scrollLeft = 0;
+      sync();
+    };
+    refresh();
+    return { refresh };
   }
   const track = $('#carousel');
   const cards = $$('.offer-card', track);
-  railPager(track, $$('#pager .dot'));
-  railPager($('#attention'), $$('#att-pager .dot'));
-  $$('.att-card, .strip-tile').forEach(el => el.addEventListener('click', e => { e.preventDefault(); say(el.dataset.msg + ' (next round)'); }));
+  railPager(track, $('#pager'));
+
+  // ---- Home content that the debug menu can change: vehicle state, Needs attention, bottom strip ----
+  const DEFAULTS = {
+    vehicle: 'running',
+    attention: { battery: true, bill: true, service: true },
+    strip: { booked: false, rate: false, code: true, ready: true, offer: false },
+  };
+  const KEY = 'spiro-home-proto-settings';
+  const clone = o => JSON.parse(JSON.stringify(o));
+  let settings = clone(DEFAULTS);
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) settings = { ...clone(DEFAULTS), ...saved, attention: { ...DEFAULTS.attention, ...saved.attention }, strip: { ...DEFAULTS.strip, ...saved.strip } };
+  } catch (e) { /* storage blocked: use defaults */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ } };
+
+  // Vehicle status card: Running, low battery (H1 4690:7776) or Parked (F2 6396:17598)
+  const VEHICLE = {
+    running: `
+      <div class="gauge"><div class="gauge-rot">
+        <img src="assets/gauge-low-track.svg" width="105.459" height="105.156" alt="">
+        <img class="gauge-low-fill" src="assets/gauge-low-fill.svg" width="18.422" height="13.6493" alt="">
+      </div></div>
+      <p class="range display-44">5</p>
+      <p class="range-unit body-16">km left <img src="assets/alert-circle.svg" width="16" height="16" alt=""></p>
+      <span class="running-icon"><img src="assets/running-icon.svg" width="26.2005" height="26" alt=""></span>
+      <img class="speed s1" src="assets/speed-line-1.svg" width="7" height="1" alt="">
+      <img class="speed s2" src="assets/speed-line-2.svg" width="10" height="1" alt="">
+      <img class="speed s3" src="assets/speed-line-3.svg" width="3" height="1" alt="">
+      <p class="stat stat-left heading-18">Running</p>
+      <p class="stat stat-right heading-18 is-low">7%</p>
+      <img class="battery-icon" src="assets/battery-low.svg" width="26" height="26" alt="">
+      <p class="updated body-14">Last updated: Just now</p>`,
+    parked: `
+      <div class="gauge"><div class="gauge-rot">
+        <img src="assets/gauge-track.svg" width="105.459" height="105.156" alt="">
+        <img src="assets/gauge-1570.svg" width="105.459" height="105.156" alt="">
+        <img src="assets/gauge-fill.svg" width="87.6331" height="104.957" alt="">
+      </div></div>
+      <p class="range display-44">76</p>
+      <p class="range-unit body-16">km left <img src="assets/alert-circle.svg" width="16" height="16" alt=""></p>
+      <img class="parked-icon" src="assets/parked-bike.svg" alt="">
+      <p class="stat stat-left heading-18">Parked</p>
+      <p class="stat stat-right heading-18">78%</p>
+      <img class="battery-icon" src="assets/battery-vertical.svg" width="26" height="26" alt="">
+      <p class="updated body-14">Last updated: 5 min ago</p>`,
+  };
+  function renderVehicle() {
+    const parked = settings.vehicle === 'parked';
+    const card = $('#vehicle-card');
+    card.innerHTML = VEHICLE[settings.vehicle];
+    card.classList.toggle('is-parked', parked);
+    const bike = $('#bike');
+    bike.src = parked ? 'assets/bike.png' : 'assets/bike-running.png';
+    bike.classList.toggle('is-parked', parked);
+  }
+
+  // Needs attention cards (in the order Figma shows them)
+  const ATTENTION = [
+    { key: 'battery', danger: true, icon: 'battery-low-icon.svg', title: 'Battery running low', detail: '1.2 km • Ngara', action: 'Swap', msg: 'Swap station route opens here' },
+    { key: 'bill', icon: 'att-dues.svg', title: 'Postpaid bill due', detail: 'KES 2,400 by 15 Nov', warn: true, action: 'Pay', msg: 'Postpaid bill opens here' },
+    { key: 'service', icon: 'att-wrench.svg', title: 'Service due in 120 km', detail: '1.8 km • Ngara centre', action: 'Book', msg: 'Service booking opens here' },
+  ];
+  const attRail = $('#attention');
+  const attPager = railPager(attRail, $('#att-pager'));
+  function renderAttention() {
+    const list = ATTENTION.filter(a => settings.attention[a.key]);
+    attRail.innerHTML = list.map(a => `
+      <a class="att-card${a.danger ? ' is-danger' : ''}" href="#" data-msg="${a.msg}">
+        <span class="att-icon"><img src="assets/${a.icon}" width="20" height="20" alt=""></span>
+        <span class="att-copy"><span class="heading-16">${a.title}</span><span class="body-14 ${a.warn ? 'is-warning' : 'muted'}">${a.detail}</span></span>
+        <span class="att-action">${a.action}</span>
+      </a>`).join('');
+    attRail.classList.toggle('is-single', list.length === 1);
+    $('#attention-section').hidden = list.length === 0;
+    attPager.refresh();
+  }
+
+  // Bottom strip tiles: Home/Bottom strip item (4701:2649), one per Trailing variant (S1–S5).
+  // Live activities first, the dismissible offer last.
+  const STRIP = [
+    { key: 'booked', trailing: 'chevron', icon: 'icon-wrench.svg', title: 'Service booked', sub: 'Kibera Service Centre', msg: 'Service booking details' },
+    { key: 'rate', trailing: 'stars', icon: 'strip-swap.svg', title: 'How was your swap?', sub: 'Ngara Swap Station • just now' },
+    { key: 'code', trailing: 'code', icon: 'icon-wrench.svg', title: 'Ready to start service', sub: 'Show at Ngara centre', code: '4821', msg: 'Service check-in code' },
+    { key: 'ready', trailing: 'button', icon: 'icon-wrench.svg', title: 'Your bike is ready', sub: 'Ngara centre • until 18:00', action: 'Directions', msg: 'Directions to Ngara centre' },
+    { key: 'offer', trailing: 'dismiss', icon: 'gift.svg', title: '5 free swaps this week', sub: 'Refer a friend • ends Sunday', msg: 'Refer & Earn' },
+  ];
+  const strip = $('#strip');
+  const trailingHTML = t => ({
+    chevron: '<img class="strip-chevron" src="assets/strip-chevron.svg" width="20" height="20" alt="">',
+    stars: `<span class="stars" role="radiogroup" aria-label="Rate your swap">${[1, 2, 3, 4, 5].map(n => `<button class="star" data-star="${n}" aria-label="${n} star${n > 1 ? 's' : ''}"><span class="ico"></span></button>`).join('')}</span>`,
+    code: `<span class="strip-code heading-18">${t.code}</span>`,
+    button: `<span class="strip-action">${t.action}</span>`,
+    dismiss: '<button class="strip-dismiss" aria-label="Dismiss"><img src="assets/x.svg" width="16" height="16" alt=""></button>',
+  }[t.trailing]);
+  function renderStrip() {
+    const list = STRIP.filter(t => settings.strip[t.key]);
+    strip.innerHTML = list.map(t => `
+      <a class="strip-tile" href="#" data-key="${t.key}" data-msg="${t.msg || ''}">
+        <span class="strip-lead"><span class="ico" style="--icon:url(assets/${t.icon})"></span></span>
+        <span class="strip-copy"><span class="heading-16 ellipsis">${t.title}</span><span class="body-14 muted ellipsis">${t.sub}</span></span>
+        ${trailingHTML(t)}
+      </a>`).join('');
+    strip.classList.toggle('is-single', list.length === 1);
+    strip.scrollLeft = 0;
+    $('#view-home').classList.toggle('has-strip', list.length > 0);
+  }
+  strip.addEventListener('click', e => {
+    const tile = e.target.closest('.strip-tile');
+    if (!tile) return;
+    e.preventDefault();
+    const star = e.target.closest('.star');
+    if (star) {
+      const n = +star.dataset.star;
+      $$('.star', tile).forEach((s, k) => s.classList.toggle('is-on', k < n));
+      say(`Thanks! You rated ${n} of 5`);
+      return;
+    }
+    if (e.target.closest('.strip-dismiss')) {
+      tile.classList.add('is-leaving');
+      setTimeout(() => { settings.strip[tile.dataset.key] = false; save(); renderStrip(); renderDebug(); }, 300);
+      return;
+    }
+    if (tile.dataset.key === 'rate') return; // the stars are the action
+    say(`${tile.dataset.msg} (next round)`);
+  });
+  attRail.addEventListener('click', e => {
+    const card = e.target.closest('.att-card');
+    if (!card) return;
+    e.preventDefault();
+    say(`${card.dataset.msg} (next round)`);
+  });
+
+  function renderHome() { renderVehicle(); renderAttention(); renderStrip(); }
+  renderHome();
 
   const offerNames = { refer: 'Refer & Earn', postpaid: 'Spiro Postpaid', spares: 'Spares Store' };
   cards.forEach(c => c.addEventListener('click', e => { e.preventDefault(); say(`${offerNames[c.dataset.offer]} opens here (next round)`); }));
@@ -99,10 +242,11 @@
   }
   // ---- Page transition (same as the CAPP build, both directions):
   // the current page shrinks a little and fades out, then the next one grows in from
-  // slightly small and fades in. Top nav, bottom strip and tab bar stay put.
-  const views = { home: screen };
-  $$('.page').forEach(p => { views[p.dataset.page] = p; });
-  let shownView = screen;
+  // slightly small and fades in. Each tab is one view (Home's top nav and strip move with Home);
+  // only the tab bar stays put.
+  const views = {};
+  $$('.view').forEach(v => { views[v.dataset.page] = v; });
+  let shownView = views.home;
   const OUT = { duration: 140, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' };
   const IN = { duration: 380, delay: 100, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'backwards' };
   function showPage(name) {
@@ -154,4 +298,85 @@
     else if (y < lastY - 4) bar.classList.remove('is-scrolled');
     lastY = y;
   }, { passive: true });
+
+  // ---- Find us: category chips set the sheet title; the sheet drags (or the handle taps) between down and open ----
+  $$('#fchips .fchip').forEach(chip => chip.addEventListener('click', () => {
+    $$('#fchips .fchip').forEach(c => c.classList.toggle('is-selected', c === chip));
+    $('#fsheet-title').textContent = chip.dataset.title;
+  }));
+  const sheet = $('#fsheet');
+  const sheetTravel = () => sheet.offsetTop - (sheet.parentElement.querySelector('.fchips').offsetTop + 52); // open = just under the chips
+  let sheetOpen = false;
+  const placeSheet = (open) => {
+    sheetOpen = open;
+    sheet.classList.toggle('is-open', open);
+    sheet.style.transform = open ? `translateY(${-sheetTravel()}px)` : '';
+  };
+  let drag = null;
+  const startDrag = e => { drag = { y: e.clientY, moved: 0, base: sheetOpen ? -sheetTravel() : 0 }; sheet.classList.add('is-dragging'); };
+  ['#fsheet-grab', '.fsheet-head'].forEach(sel => $(sel).addEventListener('pointerdown', e => {
+    if (e.target.closest('.fsearch')) return;
+    startDrag(e);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }));
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const zoom = parseFloat(device.style.zoom) || 1;
+    drag.moved = (e.clientY - drag.y) / zoom;
+    const t = Math.max(-sheetTravel(), Math.min(0, drag.base + drag.moved));
+    sheet.style.transform = `translateY(${t}px)`;
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    sheet.classList.remove('is-dragging');
+    const { moved } = drag;
+    drag = null;
+    if (Math.abs(moved) < 6) placeSheet(!sheetOpen);       // a tap toggles
+    else placeSheet(moved < 0 ? moved < -40 || sheetOpen : !(moved > 40) && sheetOpen);
+  };
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+  $$('.station-card').forEach(c => c.addEventListener('click', e => { e.preventDefault(); say('Station detail comes next'); }));
+  $('.fsearch').addEventListener('click', () => say('Search comes next'));
+
+  // ---- Support: topics start a chat (not built yet) ----
+  $$('.topic').forEach(t => t.addEventListener('click', () => say(`${t.textContent.trim()} chat opens here (next round)`)));
+  $('.tickets-chip').addEventListener('click', () => say('All tickets opens here (next round)'));
+
+  // ---- Prototype settings (debug menu), opened from the profile avatar ----
+  // Each component type has its own settings group. Saved on this device only.
+  const dbg = $('#dbg');
+  const dbgBody = $('#dbg-body');
+  const GROUPS = [
+    { title: 'Vehicle card', type: 'seg', key: 'vehicle', options: [['running', 'Running · 7%'], ['parked', 'Parked · 78%']] },
+    { title: 'Needs attention', type: 'toggles', key: 'attention', note: 'Hidden when all are off',
+      items: ATTENTION.map(a => [a.key, a.title, a.detail]) },
+    { title: 'Bottom strip', type: 'toggles', key: 'strip', note: 'Hidden when all are off. One tile fills the row',
+      items: STRIP.map(t => [t.key, t.title, `Trailing: ${t.trailing}`]) },
+  ];
+  function renderDebug() {
+    dbgBody.innerHTML = GROUPS.map(g => {
+      const head = `<p class="label-12">${g.title.toUpperCase()}${g.note ? ` · ${g.note}` : ''}</p>`;
+      if (g.type === 'seg') {
+        return `<div class="dbg-group">${head}<div class="dbg-seg">${g.options.map(([v, l]) =>
+          `<button class="heading-14${settings[g.key] === v ? ' is-on' : ''}" data-key="${g.key}" data-val="${v}">${l}</button>`).join('')}</div></div>`;
+      }
+      return `<div class="dbg-group">${head}<div class="dbg-list">${g.items.map(([k, l, d]) =>
+        `<button class="dbg-row" role="switch" aria-checked="${!!settings[g.key][k]}" data-group="${g.key}" data-item="${k}">
+          <span class="dbg-row-text"><span class="heading-14">${l}</span><span class="body-14">${d}</span></span><span class="dbg-switch"></span></button>`).join('')}</div></div>`;
+    }).join('');
+  }
+  dbgBody.addEventListener('click', e => {
+    const seg = e.target.closest('.dbg-seg button');
+    const row = e.target.closest('.dbg-row');
+    if (seg) { settings[seg.dataset.key] = seg.dataset.val; }
+    else if (row) { const g = settings[row.dataset.group]; g[row.dataset.item] = !g[row.dataset.item]; }
+    else return;
+    save(); renderDebug(); renderHome();
+  });
+  $('#dbg-reset').addEventListener('click', () => { settings = clone(DEFAULTS); save(); renderDebug(); renderHome(); });
+  const openDebug = () => { renderDebug(); dbg.classList.add('is-on'); dbg.setAttribute('aria-hidden', 'false'); };
+  const closeDebug = () => { dbg.classList.remove('is-on'); dbg.setAttribute('aria-hidden', 'true'); };
+  $('#avatar').addEventListener('click', openDebug);
+  $$('[data-close]', dbg).forEach(el => el.addEventListener('click', closeDebug));
 })();
