@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="assets/app-icon.png">
 <meta name="robots" content="noindex, nofollow">
 <title>Spiro Home Prototype</title>
-<link rel="stylesheet" href="tokens.css?v=h4">
-<link rel="stylesheet" href="styles.css?v=h4">
+<link rel="stylesheet" href="tokens.css?v=h5">
+<link rel="stylesheet" href="styles.css?v=h5">
 </head>
 <body>
 <!-- Prototype of Figma "Spiro - Consumer App 2.0" › Homepage Rewamp › Tabs section (6911:27462): H1 Home, M1 Find us (6920:16445), U1 Support (6911:27781).
@@ -48,7 +48,7 @@
       <!-- For you -->
       <section class="section section-foryou">
         <h2 class="section-header heading-18">For you</h2>
-        <!-- Home/Offer carousel (6418:19973), Offers=3 -->
+        <!-- Home/Offer carousel (6418:19973): Offers=1 (hero) / 2 / 3, from the debug menu -->
         <div class="carousel">
           <div class="carousel-track" id="carousel">
             <!-- Home/Offer card Type=refer Size=compact (6620:21897) -->
@@ -97,20 +97,20 @@
         <!-- Home/Nearby card v2 (6706:37599) -->
         <a class="nearby-card" href="#">
           <div class="mini-map">
-            <div class="map">
+            <div class="map" id="nearby-map" data-cat="swap">
               <img class="map-img" src="assets/map-ngara.png" alt="">
-              <div class="pin" style="left:172.81px;top:172px"><span class="pin-icon"><img src="assets/pin.svg" alt=""></span><span class="pin-label">Ngara</span></div>
-              <div class="pin" style="left:45.43px;top:130.62px"><span class="pin-icon"><img src="assets/pin.svg" alt=""></span><span class="pin-label">Industrial Area</span></div>
-              <div class="pin" style="left:270.98px;top:275.04px"><span class="pin-icon"><img src="assets/pin.svg" alt=""></span><span class="pin-label">Pangani</span></div>
-              <div class="pin" style="left:316.42px;top:140.36px"><span class="pin-icon"><img src="assets/pin.svg" alt=""></span><span class="pin-label">Ngara II</span></div>
+              <div class="pin" style="left:172.81px;top:172px"><span class="pin-icon"><img src="assets/pin.svg" alt=""><span class="pin-dot"></span></span><span class="pin-label">Ngara</span></div>
+              <div class="pin" style="left:45.43px;top:130.62px"><span class="pin-icon"><img src="assets/pin.svg" alt=""><span class="pin-dot"></span></span><span class="pin-label">Industrial Area</span></div>
+              <div class="pin" style="left:270.98px;top:275.04px"><span class="pin-icon"><img src="assets/pin.svg" alt=""><span class="pin-dot"></span></span><span class="pin-label">Pangani</span></div>
+              <div class="pin" style="left:316.42px;top:140.36px"><span class="pin-icon"><img src="assets/pin.svg" alt=""><span class="pin-dot"></span></span><span class="pin-label">Ngara II</span></div>
               <div class="rider"><img src="assets/rider.png" alt=""></div>
             </div>
             <div class="map-fade"></div>
           </div>
           <div class="station">
             <div class="station-info">
-              <p class="heading-16 ellipsis">Ngara</p>
-              <div class="station-meta body-14">
+              <p class="heading-16 ellipsis" id="nearby-name">Ngara</p>
+              <div class="station-meta body-14" id="nearby-meta">
                 <span class="status heading-14"><img src="assets/battery-charging.svg" width="16" height="16" alt="">Available</span>
                 <span>•</span><span>1.2 km</span><span>•</span><span>4 min ride</span>
               </div>
@@ -118,7 +118,7 @@
             <img src="assets/chevron.svg" width="20" height="20" alt="">
           </div>
         </a>
-        <button class="view-all heading-16">View all swap stations</button>
+        <button class="view-all heading-16" id="nearby-all">View all swap stations</button>
       </section>
 
       <!-- Shop -->
@@ -153,16 +153,16 @@
 
   <!-- Find us tab: M1 · Find us — swap, sheet down (6920:16445) -->
   <section class="view view-find" data-page="find" id="view-find" aria-hidden="true">
-    <div class="fmap">
+    <div class="fmap" id="fmap" data-cat="swap">
       <img class="fmap-img" src="assets/nairobi-03.png" alt="">
       <img class="fmap-img" src="assets/nairobi-02.png" alt="">
       <img class="fmap-img" src="assets/nairobi-01.png" alt="">
-      <span class="fpin" style="left:46px;top:170px"><img src="assets/fpin.svg" alt=""></span>
-      <span class="fpin" style="left:300px;top:150px"><img src="assets/fpin.svg" alt=""></span>
-      <span class="fpin" style="left:318px;top:330px"><img src="assets/fpin.svg" alt=""></span>
-      <span class="fpin" style="left:72px;top:360px"><img src="assets/fpin.svg" alt=""></span>
-      <span class="fpin" style="left:236px;top:110px"><img src="assets/fpin.svg" alt=""></span>
-      <span class="fpin-named" style="left:176px;top:176px"><span class="fpin-icon"><img src="assets/fpin-named.svg" alt=""></span><span class="fpin-label">Ngara</span></span>
+      <span class="fpin" style="left:46px;top:170px"><img src="assets/fpin.svg" alt=""><span class="pin-dot"></span></span>
+      <span class="fpin" style="left:300px;top:150px"><img src="assets/fpin.svg" alt=""><span class="pin-dot"></span></span>
+      <span class="fpin" style="left:318px;top:330px"><img src="assets/fpin.svg" alt=""><span class="pin-dot"></span></span>
+      <span class="fpin" style="left:72px;top:360px"><img src="assets/fpin.svg" alt=""><span class="pin-dot"></span></span>
+      <span class="fpin" style="left:236px;top:110px"><img src="assets/fpin.svg" alt=""><span class="pin-dot"></span></span>
+      <span class="fpin-named" style="left:176px;top:176px"><span class="fpin-icon"><img src="assets/fpin-named.svg" alt=""><span class="pin-dot"></span></span><span class="fpin-label">Ngara</span></span>
       <span class="frider"><img src="assets/rider-72.png" alt=""></span>
     </div>
     <!-- Top controls › Home/Category chip ×3 -->
@@ -251,6 +251,6 @@
   </div>
   <div class="toast body-14" id="toast" role="status"></div>
 </div>
-<script src="app.js?v=h4"></script>
+<script src="app.js?v=h5"></script>
 </body>
 </html>

@@ -75,11 +75,19 @@
   }
   const track = $('#carousel');
   const cards = $$('.offer-card', track);
-  railPager(track, $('#pager'));
+  const offerPager = railPager(track, $('#pager'));
+  // Home/Offer carousel (6418:19973): Offers=1 is one hero card (335 x 335), Offers=2/3 compact cards that peek
+  function renderOffers() {
+    const n = +settings.offers;
+    track.replaceChildren(...cards.slice(0, n));
+    track.parentElement.classList.toggle('is-hero', n === 1);
+    offerPager.refresh();
+  }
 
   // ---- Home content that the debug menu can change: vehicle state, Needs attention, bottom strip ----
   const DEFAULTS = {
     vehicle: 'running',
+    offers: '3',
     attention: { battery: true, bill: true, service: true },
     strip: { booked: false, rate: false, code: true, ready: true, offer: false },
   };
@@ -135,7 +143,7 @@
 
   // Needs attention cards (in the order Figma shows them)
   const ATTENTION = [
-    { key: 'battery', danger: true, icon: 'battery-low-icon.svg', title: 'Battery running low', detail: '1.2 km • Ngara', action: 'Swap', msg: 'Swap station route opens here' },
+    { key: 'battery', danger: true, icon: 'battery-low-icon.svg', title: 'Battery running low', detail: '1.2 km • Ngara Swap Station', action: 'Swap', msg: 'Swap station route opens here' },
     { key: 'bill', icon: 'att-dues.svg', title: 'Postpaid bill due', detail: 'KES 2,400 by 15 Nov', warn: true, action: 'Pay', msg: 'Postpaid bill opens here' },
     { key: 'service', icon: 'att-wrench.svg', title: 'Service due in 120 km', detail: '1.8 km • Ngara centre', action: 'Book', msg: 'Service booking opens here' },
   ];
@@ -158,24 +166,25 @@
   // Live activities first, the dismissible offer last.
   const STRIP = [
     { key: 'booked', trailing: 'chevron', icon: 'icon-wrench.svg', title: 'Service booked', sub: 'Kibera Service Centre', msg: 'Service booking details' },
-    { key: 'rate', trailing: 'stars', icon: 'strip-swap.svg', title: 'How was your swap?', sub: 'Ngara Swap Station • just now' },
+    { key: 'rate', trailing: 'stars', title: 'Rate your swap', sub: 'Ngara Swap Station' }, // Show icon=false
     { key: 'code', trailing: 'code', icon: 'icon-wrench.svg', title: 'Ready to start service', sub: 'Show at Ngara centre', code: '4821', msg: 'Service check-in code' },
-    { key: 'ready', trailing: 'button', icon: 'icon-wrench.svg', title: 'Your bike is ready', sub: 'Ngara centre • until 18:00', action: 'Directions', msg: 'Directions to Ngara centre' },
+    { key: 'ready', trailing: 'button', icon: 'icon-wrench.svg', title: 'Your bike is ready', sub: 'Ngara centre • until 18:00', action: 'Navigate', msg: 'Directions to Ngara centre' },
     { key: 'offer', trailing: 'dismiss', icon: 'gift.svg', title: '5 free swaps this week', sub: 'Refer a friend • ends Sunday', msg: 'Refer & Earn' },
   ];
   const strip = $('#strip');
+  const DISMISS = '<button class="strip-dismiss" aria-label="Dismiss"><img src="assets/x.svg" width="16" height="16" alt=""></button>';
   const trailingHTML = t => ({
     chevron: '<img class="strip-chevron" src="assets/strip-chevron.svg" width="20" height="20" alt="">',
-    stars: `<span class="stars" role="radiogroup" aria-label="Rate your swap">${[1, 2, 3, 4, 5].map(n => `<button class="star" data-star="${n}" aria-label="${n} star${n > 1 ? 's' : ''}"><span class="ico"></span></button>`).join('')}</span>`,
+    stars: `<span class="stars" role="radiogroup" aria-label="Rate your swap">${[1, 2, 3, 4, 5].map(n => `<button class="star" data-star="${n}" aria-label="${n} star${n > 1 ? 's' : ''}"><span class="ico"></span></button>`).join('')}</span>` + DISMISS,
     code: `<span class="strip-code heading-18">${t.code}</span>`,
     button: `<span class="strip-action">${t.action}</span>`,
-    dismiss: '<button class="strip-dismiss" aria-label="Dismiss"><img src="assets/x.svg" width="16" height="16" alt=""></button>',
+    dismiss: DISMISS,
   }[t.trailing]);
   function renderStrip() {
     const list = STRIP.filter(t => settings.strip[t.key]);
     strip.innerHTML = list.map(t => `
-      <a class="strip-tile" href="#" data-key="${t.key}" data-msg="${t.msg || ''}">
-        <span class="strip-lead"><span class="ico" style="--icon:url(assets/${t.icon})"></span></span>
+      <a class="strip-tile${t.icon ? '' : ' no-lead'}" href="#" data-key="${t.key}" data-msg="${t.msg || ''}">
+        ${t.icon ? `<span class="strip-lead"><span class="ico" style="--icon:url(assets/${t.icon})"></span></span>` : ''}
         <span class="strip-copy"><span class="heading-16 ellipsis">${t.title}</span><span class="body-14 muted ellipsis">${t.sub}</span></span>
         ${trailingHTML(t)}
       </a>`).join('');
@@ -209,15 +218,29 @@
     say(`${card.dataset.msg} (next round)`);
   });
 
-  function renderHome() { renderVehicle(); renderAttention(); renderStrip(); }
+  function renderHome() { renderVehicle(); renderAttention(); renderOffers(); renderStrip(); }
   renderHome();
 
   const offerNames = { refer: 'Refer & Earn', postpaid: 'Spiro Postpaid', spares: 'Spares Store' };
   cards.forEach(c => c.addEventListener('click', e => { e.preventDefault(); say(`${offerNames[c.dataset.offer]} opens here (next round)`); }));
 
-  // ---- Nearby category chips ----
+  // ---- Nearby category chips: pins (Map/Pin Type), the nearest place and View all follow the chip (N1 6119:16341) ----
+  const NEARBY = {
+    swap: { name: 'Ngara', status: '<span class="status heading-14"><img src="assets/battery-charging.svg" width="16" height="16" alt="">Available</span>', dist: '1.2 km', ride: '4 min ride', all: 'View all swap stations' },
+    service: { name: 'Ngara Service Centre', status: '<span class="status heading-14">Open</span>', dist: '1.8 km', ride: '6 min ride', all: 'View all service centres' },
+  };
+  function switchPins(map, cat) {
+    if (map.dataset.cat === cat) return;
+    map.classList.add('is-switching');
+    setTimeout(() => { map.dataset.cat = cat; map.classList.remove('is-switching'); }, 180);
+  }
   $$('#chips .chip').forEach(chip => chip.addEventListener('click', () => {
     $$('#chips .chip').forEach(c => c.classList.toggle('is-selected', c === chip));
+    const n = NEARBY[chip.dataset.cat];
+    switchPins($('#nearby-map'), chip.dataset.cat);
+    $('#nearby-name').textContent = n.name;
+    $('#nearby-meta').innerHTML = `${n.status}<span>•</span><span>${n.dist}</span><span>•</span><span>${n.ride}</span>`;
+    $('#nearby-all').textContent = n.all;
   }));
   $('.nearby-card').addEventListener('click', e => { e.preventDefault(); say('Station detail comes next'); });
   $$('.view-all, .product').forEach(el => el.addEventListener('click', e => { e.preventDefault(); say('Not in this prototype yet'); }));
@@ -300,9 +323,42 @@
   }, { passive: true });
 
   // ---- Find us: category chips set the sheet title; the sheet drags (or the handle taps) between down and open ----
+  // Station lists per category (M1 swap, M4 service centres, M8 charging). Names after the first are placeholders.
+  const STATIONS = {
+    swap: [
+      ['Stima Plaza Swap Station', 'Stima Plaza, Kolobot Road, Parklands, Nairobi, Kenya', 'Open', '1.3 km', 'ok'],
+      ['Ngara Swap Station', 'Ngara Road, opposite Ngara Market, Nairobi', 'Open 24 hours', '3 km', 'ok'],
+      ['Pangani Swap Station', 'Thika Road, Pangani, Nairobi', 'Closes soon', '3.3 km', 'busy'],
+    ],
+    service: [
+      ['Ngara Service Centre', 'Ngara Road, next to Ngara Market, Nairobi', 'Open', '1.8 km'],
+      ['Kibera Service Centre', 'Kibera Drive, Kibera, Nairobi', 'Open', '4.2 km'],
+      ['Industrial Area Service Centre', 'Enterprise Road, Industrial Area, Nairobi', 'Closes soon', '5.1 km'],
+    ],
+    charging: [
+      ['Stima Plaza Charging Point', 'Stima Plaza, Kolobot Road, Parklands, Nairobi, Kenya', 'Open', '1.3 km', 'ok'],
+      ['Ngara Charging Point', 'Ngara Road, opposite Ngara Market, Nairobi', 'Open 24 hours', '3 km', 'ok'],
+      ['Pangani Charging Point', 'Thika Road, Pangani, Nairobi', 'Closes soon', '3.3 km', 'busy'],
+    ],
+  };
+  const dot = '<img src="assets/dot-gray.svg" width="4" height="4" alt="">';
+  const avail = a => !a ? '' : dot + (a === 'ok'
+    ? '<span class="avail is-ok"><img src="assets/batt-green.svg" width="20" height="20" alt="">Available</span>'
+    : '<span class="avail is-busy"><img src="assets/batt-red.svg" width="20" height="20" alt="">High demand</span>');
+  function renderStations(cat) {
+    $('#fsheet-list').innerHTML = STATIONS[cat].map(([name, addr, open, dist, a]) => `
+        <a class="station-card" href="#">
+          <span class="station-top"><span class="station-names"><span class="heading-18">${name}</span><span class="body-16 station-addr">${addr}</span></span><span class="heart"><img src="assets/heart.svg" width="20" height="17.593" alt=""></span></span>
+          <span class="station-meta-row heading-16"><span class="${open === 'Closes soon' ? 'st-soon' : 'st-open'}">${open}</span>${dot}<span class="dist">${dist}</span>${avail(a)}</span>
+        </a>`).join('');
+    $('#fsheet-list').scrollTop = 0;
+  }
+  $('#fsheet-list').addEventListener('click', e => { if (e.target.closest('.station-card')) { e.preventDefault(); say('Station detail comes next'); } });
   $$('#fchips .fchip').forEach(chip => chip.addEventListener('click', () => {
     $$('#fchips .fchip').forEach(c => c.classList.toggle('is-selected', c === chip));
     $('#fsheet-title').textContent = chip.dataset.title;
+    switchPins($('#fmap'), chip.dataset.cat);
+    renderStations(chip.dataset.cat);
   }));
   const sheet = $('#fsheet');
   const sheetTravel = () => sheet.offsetTop - (sheet.parentElement.querySelector('.fchips').offsetTop + 52); // open = just under the chips
@@ -336,7 +392,6 @@
   };
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
-  $$('.station-card').forEach(c => c.addEventListener('click', e => { e.preventDefault(); say('Station detail comes next'); }));
   $('.fsearch').addEventListener('click', () => say('Search comes next'));
 
   // ---- Support: topics start a chat (not built yet) ----
@@ -349,6 +404,7 @@
   const dbgBody = $('#dbg-body');
   const GROUPS = [
     { title: 'Vehicle card', type: 'seg', key: 'vehicle', options: [['running', 'Running · 7%'], ['parked', 'Parked · 78%']] },
+    { title: 'For you offers', type: 'seg', key: 'offers', note: 'One offer shows the hero card', options: [['1', '1 · hero'], ['2', '2'], ['3', '3']] },
     { title: 'Needs attention', type: 'toggles', key: 'attention', note: 'Hidden when all are off',
       items: ATTENTION.map(a => [a.key, a.title, a.detail]) },
     { title: 'Bottom strip', type: 'toggles', key: 'strip', note: 'Hidden when all are off. One tile fills the row',
