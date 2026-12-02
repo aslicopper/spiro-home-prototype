@@ -84,14 +84,15 @@
     offerPager.refresh();
   }
 
+  // Home starts clean (Parked, 3 offers, no Needs attention, no strip); extras are added from the debug menu.
   // ---- Home content that the debug menu can change: vehicle state, Needs attention, bottom strip ----
   const DEFAULTS = {
-    vehicle: 'running',
+    vehicle: 'parked',
     offers: '3',
-    attention: { battery: true, bill: true, service: true },
-    strip: { booked: false, rate: false, code: true, ready: true, offer: false },
+    attention: { battery: false, bill: false, service: false },
+    strip: { booked: false, rate: false, code: false, ready: false, offer: false },
   };
-  const KEY = 'spiro-home-proto-settings';
+  const KEY = 'spiro-home-proto-settings-v2'; // v2 (2026-12-03): clean default, older saved choices are dropped
   const clone = o => JSON.parse(JSON.stringify(o));
   let settings = clone(DEFAULTS);
   try {
@@ -243,7 +244,7 @@
     $('#nearby-all').textContent = n.all;
   }));
   $('.nearby-card').addEventListener('click', e => { e.preventDefault(); say('Station detail comes next'); });
-  $$('.view-all, .product').forEach(el => el.addEventListener('click', e => { e.preventDefault(); say('Not in this prototype yet'); }));
+  $$('.view-all:not(#nearby-all), .product').forEach(el => el.addEventListener('click', e => { e.preventDefault(); say('Not in this prototype yet'); }));
 
   // ---- Tab bar ----
   const bar = $('#tabbar');
@@ -363,6 +364,13 @@
   const sheet = $('#fsheet');
   const sheetTravel = () => sheet.offsetTop - (sheet.parentElement.querySelector('.fchips').offsetTop + 52); // open = just under the chips
   let sheetOpen = false;
+  // Home > Nearby > View all opens Find us on the same category with the list up.
+  const openFindUs = cat => {
+    $(`#fchips .fchip[data-cat="${cat}"]`).click();
+    $('.tab[data-tab="find"]').click();
+    requestAnimationFrame(() => placeSheet(true));
+  };
+  $('#nearby-all').addEventListener('click', e => { e.preventDefault(); openFindUs($('#chips .chip.is-selected').dataset.cat); });
   const placeSheet = (open) => {
     sheetOpen = open;
     sheet.classList.toggle('is-open', open);

@@ -371,3 +371,7 @@ html, body { overflow: hidden; }
 .fpin-label, .pin-label { background: var(--pin-label-bg); color: var(--pin-label-fg); }
 .map .pin, .fpin, .fpin-named { transition: opacity .3s var(--ease-soft); }
 .is-switching .pin, .is-switching .fpin, .is-switching .fpin-named { opacity: 0; }
+
+/* Bottom strip rides down with the tab bar when it collapses (62 to 48: 14px), same motion */
+.strip-dock { transition: transform .5s var(--ease-soft); }
+.device:has(.tab-bar.is-scrolled) .strip-dock { transform: translateY(14px); }
