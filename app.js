@@ -1,0 +1,125 @@
+// Spiro Home prototype: carousel pager, category chips, tab bar (Scrolled=false|true), toasts.
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const screen = $('#screen');
+
+  // ---- Fit: the design is 375 wide; scale it to the phone's width ----
+  // Done in script (CSS zoom) because the viewport tag is ignored inside an iframe.
+  const device = $('.device');
+  const desktopPreview = matchMedia('(min-width: 600px) and (hover: hover)');
+  function fit() {
+    if (desktopPreview.matches) {
+      device.style.zoom = ''; device.style.width = ''; device.style.height = '';
+      return;
+    }
+    const z = window.innerWidth / 375;
+    device.style.zoom = z;
+    device.style.width = '375px';
+    device.style.height = `${window.innerHeight / z}px`;
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  desktopPreview.addEventListener('change', fit);
+
+  // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
+  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line, .tab';
+  let pressed = null;
+  const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest(PRESSABLE);
+    if (!el) return;
+    release();
+    pressed = el;
+    el.classList.add('is-pressed');
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, release));
+  document.addEventListener('scroll', release, { capture: true, passive: true });
+
+  // ---- Toast ----
+  const toast = $('#toast');
+  let toastTimer;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-on'), 1800);
+  }
+
+  // ---- Offer carousel: pager follows the card in front; dots scroll to a card ----
+  const track = $('#carousel');
+  const cards = $$('.offer-card', track);
+  const dots = $$('#pager .dot');
+  const step = () => cards[1].offsetLeft - cards[0].offsetLeft; // 240 + 12
+  function activeIndex() {
+    const max = track.scrollWidth - track.clientWidth;
+    if (track.scrollLeft >= max - 2) return cards.length - 1;
+    return Math.round(track.scrollLeft / step());
+  }
+  function syncPager() {
+    const i = activeIndex();
+    dots.forEach((d, k) => { d.classList.toggle('is-active', k === i); d.setAttribute('aria-selected', k === i); });
+  }
+  track.addEventListener('scroll', () => requestAnimationFrame(syncPager), { passive: true });
+  dots.forEach((d, k) => d.addEventListener('click', () => track.scrollTo({ left: k * step(), behavior: 'smooth' })));
+  syncPager();
+
+  const offerNames = { refer: 'Refer & Earn', postpaid: 'Spiro Postpaid', spares: 'Spares Store' };
+  cards.forEach(c => c.addEventListener('click', e => { e.preventDefault(); say(`${offerNames[c.dataset.offer]} opens here (next round)`); }));
+
+  // ---- Nearby category chips ----
+  $$('#chips .chip').forEach(chip => chip.addEventListener('click', () => {
+    $$('#chips .chip').forEach(c => c.classList.toggle('is-selected', c === chip));
+  }));
+  $('.nearby-card').addEventListener('click', e => { e.preventDefault(); say('Station detail comes next'); });
+  $$('.view-all, .product').forEach(el => el.addEventListener('click', e => { e.preventDefault(); say('Not in this prototype yet'); }));
+
+  // ---- Tab bar ----
+  const bar = $('#tabbar');
+  const tabs = $$('.tab', bar);
+  const lozenge = $('.tab-lozenge', bar);
+  tabs.forEach(t => {
+    const ico = $('.ico', t);
+    t.dataset.icon ||= ico.style.getPropertyValue('--icon').replace(/^url\(|\)$/g, '');
+  });
+  function setTab(t) {
+    const i = tabs.indexOf(t);
+    tabs.forEach(x => {
+      const on = x === t;
+      x.classList.toggle('is-active', on);
+      const src = on ? (x.dataset.activeIcon || x.dataset.icon) : x.dataset.icon;
+      $('.ico', x).style.setProperty('--icon', `url(${src})`);
+    });
+    lozenge.style.transform = `translateX(${i * 100}%)`;
+  }
+  const pages = $$('.page');
+  function showPage(name) {
+    pages.forEach(p => {
+      const on = p.dataset.page === name;
+      p.classList.toggle('is-on', on);
+      p.setAttribute('aria-hidden', !on);
+    });
+  }
+  // Any tab tap brings a scrolled (narrow) bar back to full size.
+  // Active Home tap also scrolls Home to the top; another tab opens its page.
+  tabs.forEach(t => t.addEventListener('click', () => {
+    bar.classList.remove('is-scrolled');
+    const name = t.dataset.tab;
+    if (name === 'home' && t.classList.contains('is-active')) screen.scrollTo({ top: 0, behavior: 'smooth' });
+    setTab(t);
+    showPage(name === 'home' ? null : name);
+    appbar.classList.toggle('is-scrolled', name === 'home' && screen.scrollTop > 4);
+  }));
+
+  // Scrolled=true while scrolling down past the hero; expands on scroll up or near the top.
+  let lastY = 0;
+  const appbar = $('#appbar');
+  screen.addEventListener('scroll', () => {
+    const y = screen.scrollTop;
+    appbar.classList.toggle('is-scrolled', y > 4);
+    if (y < 80) bar.classList.remove('is-scrolled');
+    else if (y > lastY + 4) bar.classList.add('is-scrolled');
+    else if (y < lastY - 4) bar.classList.remove('is-scrolled');
+    lastY = y;
+  }, { passive: true });
+})();

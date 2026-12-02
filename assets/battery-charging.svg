@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon/battery-charging" clip-path="url(#clip0_0_504)">
+<g id="Vector">
+</g>
+<path id="Vector_2" d="M2 4H12.5C13.0523 4 13.5 4.44772 13.5 5V11C13.5 11.5523 13.0523 12 12.5 12H2C1.44772 12 1 11.5523 1 11V5C1 4.44772 1.44772 4 2 4Z" stroke-width="1.44" stroke-linecap="round" stroke-linejoin="round" stroke="#059669"/>
+<path id="Vector_3" d="M15.5 6V10" stroke-width="1.44" stroke-linecap="round" stroke-linejoin="round" stroke="#059669"/>
+<path id="Vector_4" d="M7.25 10L8.25 8H6.25L7.25 6" stroke-width="1.44" stroke-linecap="round" stroke-linejoin="round" stroke="#059669"/>
+</g>
+<defs>
+<clipPath id="clip0_0_504">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>

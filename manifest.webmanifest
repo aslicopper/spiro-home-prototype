@@ -1,0 +1,9 @@
+{
+  "name": "Spiro Home prototype",
+  "short_name": "Spiro Home",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FBFAF7",
+  "theme_color": "#FBFAF7",
+  "icons": [{ "src": "assets/app-icon.png", "sizes": "180x180", "type": "image/png" }]
+}

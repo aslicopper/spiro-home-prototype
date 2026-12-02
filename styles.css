@@ -1,0 +1,199 @@
+/* Spiro Home prototype. Colours come from tokens.css (copy of /tokens/tokens.css).
+   Sizes are Figma values from Homepage Rewamp › F2 (6396:17586). */
+
+@font-face { font-family: "DM Sans"; src: url(fonts/DMSans-Regular.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "DM Sans"; src: url(fonts/DMSans-SemiBold.woff2) format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Clash Grotesk"; src: url(fonts/ClashGrotesk-Semibold.woff2) format("woff2"); font-weight: 600; font-display: block; }
+
+:root {
+  /* Not yet in the pinned tokens copy: fg/onAccent-60 (#FBFAF7 at 60%). */
+  --fg-on-accent-60: rgba(251, 250, 247, 0.6);
+  /* Status bar height: real safe area on a phone, 44 in the desktop preview. */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: max(env(safe-area-inset-bottom), 12px);
+  /* Soft, iOS-like settle used for all motion */
+  --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ---------- Text styles (library names) ---------- */
+.display-44 { font: 600 44px/48.4px "Clash Grotesk", "DM Sans", sans-serif; letter-spacing: -0.02em; }
+.heading-18 { font: 600 18px/25.2px "DM Sans", sans-serif; letter-spacing: -0.02em; }
+.heading-16 { font: 600 16px/22.4px "DM Sans", sans-serif; letter-spacing: -0.02em; }
+.heading-14 { font: 600 14px/21.4px "DM Sans", sans-serif; letter-spacing: -0.02em; }
+.body-16    { font: 400 16px/24px "DM Sans", sans-serif; letter-spacing: -0.02em; }
+.body-14    { font: 400 14px/21px "DM Sans", sans-serif; letter-spacing: -0.02em; }
+.button-16  { font: 600 16px/16px "DM Sans", sans-serif; letter-spacing: -0.02em; }
+.label-12   { font: 400 12px/12px "DM Sans", sans-serif; letter-spacing: -0.02em; }
+.muted { color: var(--spiro-fg-muted); }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Reset ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--spiro-bg-canvas); color: var(--spiro-fg-default); overscroll-behavior: none; }
+body { -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+img { display: block; -webkit-user-drag: none; }
+h2 { font-weight: inherit; }
+
+/* ---------- Device ---------- */
+html, body { overflow: hidden; }
+.device { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--spiro-bg-canvas); }
+.screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: none; scrollbar-width: none; }
+.screen::-webkit-scrollbar { display: none; }
+.fake-status, .fake-home-indicator { display: none; }
+
+/* Desktop preview: draw a 375 × 812 phone with fake iOS chrome. */
+@media (min-width: 600px) and (hover: hover) {
+  :root { --sat: 44px; --sab: 34px; }
+  html, body { background: #1e1e1e; }
+  body { display: grid; place-items: center; min-height: 100%; }
+  .device { width: 375px; height: 812px; border-radius: 44px; box-shadow: 0 0 0 10px #0b0b0c, 0 30px 80px rgba(0,0,0,.5); }
+  .fake-status { display: flex; position: absolute; z-index: 5; top: 0; left: 0; right: 0; height: 44px; padding: 8px 16px; align-items: center; justify-content: space-between; pointer-events: none; }
+  .fake-status span { width: 54px; text-align: center; font: 500 16px/20px "DM Sans", sans-serif; color: #000; }
+  .fake-home-indicator { display: block; position: absolute; z-index: 6; bottom: 8px; left: 50%; width: 144px; height: 5px; margin-left: -72px; border-radius: 100px; background: #000; pointer-events: none; }
+}
+
+/* ---------- Hero ---------- */
+.hero { position: relative; height: calc(var(--sat) + 473px); /* content starts at Figma y 517 */ }
+.hero > * { position: absolute; }
+.hero-bg { left: -91px; top: 0; width: 557px; height: calc(var(--sat) + 443px); /* 487 tall in Figma */ }
+.hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
+.hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(245,247,249,0) 60.78%, var(--spiro-bg-canvas)); }
+
+/* App bar: pinned status bar + Top Nav. Scrolled = white 90%, 2px blur, 24 bottom corners (3:11639). */
+.app-bar { position: absolute; z-index: 3; top: 0; left: 0; right: 0; padding-top: var(--sat); }
+.app-bar::before { content: ""; position: absolute; inset: 0; border-radius: 0 0 24px 24px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; transition: opacity .4s var(--ease-soft); }
+.app-bar.is-scrolled::before { opacity: 1; }
+.top-nav { position: relative; width: 375px; padding: 16px; display: flex; align-items: center; justify-content: space-between; }
+.avatar { width: 40px; height: 40px; border-radius: 200px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-subtle); box-shadow: 0 4px 6px -4px rgba(15,14,37,.08), 0 10px 15px -3px rgba(15,14,37,.1); display: grid; place-items: center; }
+.top-nav > .avatar { margin-right: 66px; }
+.logo { width: 106px; height: 40px; display: grid; place-items: center; }
+.wallet-chip { height: 40px; padding: 10px 12px; gap: 4px; display: flex; align-items: center; border-radius: 30px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-subtle); filter: drop-shadow(0 4px 3px rgba(15,14,37,.08)) drop-shadow(0 10px 7.5px rgba(15,14,37,.1)); }
+
+.vehicle-line { top: calc(var(--sat) + 72px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; color: var(--spiro-fg-muted-blend); white-space: nowrap; }
+.vehicle-line > span:first-child { margin-right: 6px; }
+.vehicle-line > img:nth-of-type(1) { margin-right: 6px; }
+
+.vehicle-card { top: calc(var(--sat) + 258px); left: 21px; width: 334px; height: 191px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); border-radius: 60px 60px 16px 16px; }
+.vehicle-card > * { position: absolute; }
+.gauge { width: 146px; height: 146px; left: 50%; margin-left: -73px; bottom: -1.31px; display: grid; place-items: center; }
+.gauge-rot { position: relative; width: 103.238px; height: 103.238px; transform: rotate(45deg); }
+.gauge-rot img { position: absolute; left: -3.004px; top: -3.004px; }
+.range { left: 0; right: 0; top: 80px; text-align: center; }
+.range-unit { left: 132px; top: 124px; display: flex; gap: 2px; align-items: center; color: var(--spiro-fg-subtle); }
+.range-unit img { transform: rotate(180deg); }
+.parked-icon { left: 41.6px; top: 89px; width: 26px; height: 26px; transform: scaleX(-1); }
+.stat { top: 118px; transform: translateX(-50%); white-space: nowrap; }
+.stat-left { left: 57px; }
+.stat-right { left: 276px; }
+.battery-icon { left: 263px; top: 89px; transform: rotate(90deg); }
+.updated { left: 0; right: 0; top: 162px; text-align: center; padding-left: 2px; color: var(--spiro-fg-subtle); }
+
+.bike { left: 44px; top: calc(var(--sat) + 56px); width: 306px; height: 306px; object-fit: cover; pointer-events: none; }
+
+/* ---------- Content ---------- */
+.content { display: flex; flex-direction: column; gap: 28px; padding-bottom: calc(96px + var(--sab) + 24px); }
+.section { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.section-nearby { gap: 8px; }
+.section-header { width: 335px; height: 24px; display: flex; align-items: center; }
+
+/* Offer carousel */
+.carousel { width: 375px; height: 318px; position: relative; }
+.carousel-track { display: flex; gap: 12px; height: 300px; padding: 0 20px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; overscroll-behavior: none; }
+.carousel-track::-webkit-scrollbar { display: none; }
+.offer-card { position: relative; flex: 0 0 240px; height: 300px; border-radius: 12px; overflow: hidden; background: var(--tone); padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; scroll-snap-align: start; scroll-snap-stop: always; }
+
+.offer-art { position: absolute; inset: 0; overflow: hidden; background: var(--tone); }
+.offer-art img { position: absolute; max-width: none; }
+.art-refer { inset: 0; width: 100%; height: 100%; }
+.art-postpaid { left: -7.08%; top: 0; width: 114.16%; height: 114%; }
+.art-spares { left: -15.42%; top: -7.67%; width: 130.84%; height: 130.67%; }
+.offer-fade { position: absolute; inset: 48% 0 0 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--tone) 0%, transparent), color-mix(in srgb, var(--tone) 75%, transparent) 45%, var(--tone)); }
+.offer-bottom { position: relative; display: flex; gap: 12px; align-items: flex-end; }
+.offer-copy { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.offer-arrow { flex: 0 0 32px; height: 32px; border-radius: 16px; background: var(--spiro-fg-default); display: grid; place-items: center; }
+.offer-badge { position: absolute; top: 0; left: 0; right: 0; height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--spiro-decorative-bg-cyan-dark); }
+.offer-scrim { position: absolute; inset: 0; background: var(--fg-on-accent-60); opacity: .6; }
+.offer-badge > :not(.offer-scrim) { position: relative; }
+
+.pager { position: absolute; top: 312px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; }
+.pager .dot { width: 6px; height: 6px; border-radius: 3px; background: var(--spiro-border-default); transition: width .45s var(--ease-soft), background-color .45s var(--ease-soft); position: relative; }
+.pager .dot::before { content: ""; position: absolute; inset: -10px -4px; } /* bigger tap target */
+.pager .dot.is-active { width: 16px; background: var(--spiro-fg-default); }
+
+/* Category chips */
+.chips { width: 335px; height: 36px; display: flex; gap: 8px; }
+.chip { flex: 1; height: 36px; padding: 0 14px 0 12px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); color: var(--spiro-fg-muted); transition: background-color .3s, color .3s, border-color .3s; }
+.chip.is-selected { background: var(--spiro-bg-default); border-color: var(--spiro-fg-subtle); color: var(--spiro-fg-on-accent); }
+.ico { display: block; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--icon) center / 100% 100% no-repeat; mask: var(--icon) center / 100% 100% no-repeat; }
+
+/* Nearby card v2 */
+.nearby-card { width: 335px; height: 216px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 16px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); }
+
+.mini-map { position: relative; flex: 1; overflow: hidden; border-radius: 12px 12px 0 0; }
+.map { position: absolute; width: 387px; height: 387px; left: calc(50% - 27px - 193.5px); top: -171px; overflow: hidden; }
+.map-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pin { position: absolute; display: flex; flex-direction: column; align-items: center; }
+.pin-icon { position: relative; width: 19.472px; height: 19.472px; margin-bottom: -2.434px; z-index: 2; }
+.pin-icon img { position: absolute; left: -50%; top: -8.33%; width: 200%; height: 200%; }
+.pin-label { height: 20.283px; padding: 0 6.491px; display: flex; align-items: center; border-radius: 12.17px; background: var(--spiro-accent-deselected); color: var(--spiro-accent-hover); font: 600 9.736px/19.472px "DM Sans", sans-serif; letter-spacing: -0.02em; white-space: nowrap; filter: drop-shadow(0 1.623px 1.623px rgba(15,14,37,.08)) drop-shadow(0 3.245px 2.434px rgba(15,14,37,.1)); }
+.rider { position: absolute; width: 58.415px; height: 58.415px; left: calc(50% + 30.4px - 29.2px); top: calc(50% + 64.92px - 29.2px); transform: rotate(-25.02deg); filter: drop-shadow(0 4px 4px rgba(0,0,0,.13)) drop-shadow(0 1px 2.4px rgba(0,0,0,.15)); }
+.rider img { width: 100%; height: 100%; }
+.map-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff); }
+.station { height: 58px; padding: 0 12px 12px; display: flex; gap: 8px; align-items: center; }
+.station-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.station-meta { display: flex; gap: 6px; align-items: center; color: var(--spiro-fg-subtle); white-space: nowrap; }
+.status { display: flex; gap: 4px; align-items: center; color: var(--spiro-success-default); }
+
+.view-all { width: 335px; padding: 12px 16px; border-radius: 16px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); }
+
+
+/* Shop rail */
+.product-rail { overscroll-behavior: none; width: 375px; display: flex; gap: 10px; padding: 0 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 20px; scrollbar-width: none; }
+.product-rail::-webkit-scrollbar { display: none; }
+.product { flex: 0 0 140px; display: flex; flex-direction: column; gap: 5px; padding-bottom: 12px; overflow: hidden; border-radius: 16px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); scroll-snap-align: start; }
+.product-img { position: relative; height: 91px; background: var(--spiro-bg-subtle); }
+.product-img img { position: absolute; left: 16.43px; top: 7px; width: 110.478px; height: 77px; object-fit: contain; }
+.product-details { padding: 4px 12px 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* ---------- Floating bar › Home/Tab bar ---------- */
+.floating-bar { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; padding: 0 16px var(--sab); pointer-events: none; }
+.tab-bar { position: relative; height: 62px; padding: 4px; display: flex; align-items: center; border-radius: 31px; background: rgba(255,255,255,.84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1px solid var(--spiro-border-default); filter: drop-shadow(0 2px 2px rgba(15,14,37,.08)) drop-shadow(0 4px 3px rgba(15,14,37,.1)); pointer-events: auto; transition: height .5s var(--ease-soft), width .5s var(--ease-soft); }
+.tab-lozenge { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 27px; background: var(--spiro-bg-white); transition: transform .5s var(--ease-soft); }
+.tab { position: relative; flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--spiro-fg-muted); }
+.tab .ico { width: 22px; height: 22px; transition: transform .4s var(--ease-soft); }
+
+.tab.is-active { color: var(--spiro-accent-default); }
+.tab-label { font: 400 12px/12px "DM Sans", sans-serif; letter-spacing: -0.02em; height: 12px; transition: opacity .3s var(--ease-soft), height .5s var(--ease-soft); }
+.tab.is-active .tab-label { font-weight: 600; }
+/* Scrolled=true: icons only, 48 tall */
+.tab-bar.is-scrolled { height: 48px; }
+.tab { transition: color .35s var(--ease-soft), gap .5s var(--ease-soft); }
+.tab-bar.is-scrolled .tab { gap: 0; }
+.tab-bar.is-scrolled .tab-label { opacity: 0; height: 0; overflow: hidden; }
+
+.toast { position: absolute; z-index: 7; left: 50%; bottom: calc(var(--sab) + 80px); transform: translate(-50%, 12px); padding: 10px 16px; border-radius: 999px; background: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .35s var(--ease-soft), transform .5s var(--ease-soft); }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Pressed states: soft scale 0.98 + bg/subtle on light surfaces ----------
+   Press in fast (.15s), let go slowly (.45s) so the release feels soft. */
+.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line {
+  transition: transform .45s var(--ease-soft), background-color .4s var(--ease-soft), color .3s, border-color .3s, filter .4s var(--ease-soft), opacity .4s var(--ease-soft);
+}
+.is-pressed { transform: scale(.98); transition-duration: .15s; }
+.vehicle-line.is-pressed { transform: translateX(-50%) scale(.98); opacity: .6; }
+/* Nearby card (map) only scales: no colour change. */
+.view-all.is-pressed, .product.is-pressed, .avatar.is-pressed, .wallet-chip.is-pressed,
+.chip:not(.is-selected).is-pressed { background: var(--spiro-bg-subtle); }
+.offer-card.is-pressed { filter: brightness(.96); }
+.tab.is-pressed .ico { transform: scale(.9); transition-duration: .15s; }
+
+/* Scrolled tab bar also narrows: 64 per tab, centred (our choice; Figma Scrolled=true is full width) */
+.tab-bar { width: 343px; margin: 0 auto; }
+.tab-bar.is-scrolled { width: 202px; }
+
+/* ---------- Placeholder pages (Find us, Support): not designed yet ---------- */
+.page { position: absolute; z-index: 2; inset: 0; padding: calc(var(--sat) + 96px) 20px 0; display: flex; flex-direction: column; gap: 8px; background: var(--spiro-bg-canvas); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .4s var(--ease-soft), transform .5s var(--ease-soft); }
+.page.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.page h1 { font-weight: 600; }
