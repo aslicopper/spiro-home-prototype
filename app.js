@@ -102,9 +102,15 @@
   }
   // Any tab tap brings a scrolled (narrow) bar back to full size.
   // Active Home tap also scrolls Home to the top; another tab opens its page.
+  let current = 'home';
+  // After a tab tap the bar stays full size until the finger scrolls Home again.
+  // Without this, leftover momentum (or the smooth scroll to top) re-collapses it.
+  let holdOpen = false;
   tabs.forEach(t => t.addEventListener('click', () => {
+    holdOpen = true;
     bar.classList.remove('is-scrolled');
     const name = t.dataset.tab;
+    current = name;
     if (name === 'home' && t.classList.contains('is-active')) screen.scrollTo({ top: 0, behavior: 'smooth' });
     setTab(t);
     showPage(name === 'home' ? null : name);
@@ -114,9 +120,14 @@
   // Scrolled=true while scrolling down past the hero; expands on scroll up or near the top.
   let lastY = 0;
   const appbar = $('#appbar');
+  const letGo = () => { holdOpen = false; };
+  screen.addEventListener('touchstart', letGo, { passive: true });
+  screen.addEventListener('wheel', letGo, { passive: true });
   screen.addEventListener('scroll', () => {
     const y = screen.scrollTop;
+    if (current !== 'home') { lastY = y; return; }
     appbar.classList.toggle('is-scrolled', y > 4);
+    if (holdOpen) { lastY = y; return; }
     if (y < 80) bar.classList.remove('is-scrolled');
     else if (y > lastY + 4) bar.classList.add('is-scrolled');
     else if (y < lastY - 4) bar.classList.remove('is-scrolled');
