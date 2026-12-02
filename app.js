@@ -97,13 +97,29 @@
     });
     lozenge.style.transform = `translateX(${i * 100}%)`;
   }
-  const pages = $$('.page');
+  // ---- Page transition (same as the CAPP build, both directions):
+  // the current page shrinks a little and fades out, then the next one grows in from
+  // slightly small and fades in. Top nav, bottom strip and tab bar stay put.
+  const views = { home: screen };
+  $$('.page').forEach(p => { views[p.dataset.page] = p; });
+  let shownView = screen;
+  const OUT = { duration: 140, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' };
+  const IN = { duration: 380, delay: 100, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'backwards' };
   function showPage(name) {
-    pages.forEach(p => {
-      const on = p.dataset.page === name;
-      p.classList.toggle('is-on', on);
-      p.setAttribute('aria-hidden', !on);
+    const next = views[name || 'home'];
+    const prev = shownView;
+    if (next === prev) return;
+    shownView = next;
+    Object.values(views).forEach(v => {
+      v.getAnimations().forEach(a => a.cancel());
+      if (v !== next && v !== prev) v.classList.remove('is-on'); // a quick second tap mid-transition
     });
+    next.classList.add('is-on');
+    next.setAttribute('aria-hidden', 'false');
+    prev.setAttribute('aria-hidden', 'true');
+    prev.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.95)' }], OUT)
+      .finished.then(a => { if (shownView !== prev) { prev.classList.remove('is-on'); a.cancel(); } }).catch(() => {});
+    next.animate([{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'scale(1)' }], IN);
   }
   // Any tab tap brings a scrolled (narrow) bar back to full size.
   // Active Home tap also scrolls Home to the top; another tab opens its page.
