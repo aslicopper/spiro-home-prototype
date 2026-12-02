@@ -1,13 +1,11 @@
 /* Spiro Home prototype. Colours come from tokens.css (copy of /tokens/tokens.css).
-   Sizes are Figma values from Homepage Rewamp › F2 (6396:17586). */
+   Sizes are Figma values from Homepage Rewamp › H1 (4690:7648), scrolled H4 (6774:28168). */
 
 @font-face { font-family: "DM Sans"; src: url(fonts/DMSans-Regular.woff2) format("woff2"); font-weight: 400; font-display: block; }
 @font-face { font-family: "DM Sans"; src: url(fonts/DMSans-SemiBold.woff2) format("woff2"); font-weight: 600; font-display: block; }
 @font-face { font-family: "Clash Grotesk"; src: url(fonts/ClashGrotesk-Semibold.woff2) format("woff2"); font-weight: 600; font-display: block; }
 
 :root {
-  /* Not yet in the pinned tokens copy: fg/onAccent-60 (#FBFAF7 at 60%). */
-  --fg-on-accent-60: rgba(251, 250, 247, 0.6);
   /* Status bar height: real safe area on a phone, 44 in the desktop preview. */
   --sat: env(safe-area-inset-top, 0px);
   --sab: max(env(safe-area-inset-bottom), 12px);
@@ -55,7 +53,7 @@ html, body { overflow: hidden; }
 }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; height: calc(var(--sat) + 473px); /* content starts at Figma y 517 */ }
+.hero { position: relative; height: calc(var(--sat) + 465px); /* content starts at Figma y 509 */ }
 .hero > * { position: absolute; }
 .hero-bg { left: -91px; top: 0; width: 557px; height: calc(var(--sat) + 443px); /* 487 tall in Figma */ }
 .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
@@ -63,7 +61,11 @@ html, body { overflow: hidden; }
 
 /* App bar: pinned status bar + Top Nav. Scrolled = white 90%, 2px blur, 24 bottom corners (3:11639). */
 .app-bar { position: absolute; z-index: 3; top: 0; left: 0; right: 0; padding-top: var(--sat); }
-.app-bar::before { content: ""; position: absolute; inset: 0; border-radius: 0 0 24px 24px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; transition: opacity .4s var(--ease-soft); }
+.app-bar::before { content: ""; position: absolute; inset: 0; border-radius: 0 0 24px 24px; background: var(--spiro-bg-contrast-80); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-bottom: 1px solid var(--spiro-border-subtle); box-shadow: 0 2px 2px rgba(15,14,37,.08), 0 4px 3px rgba(15,14,37,.1); opacity: 0; transition: opacity .4s var(--ease-soft); }
+/* Scrolled=true: chip shadows off */
+.app-bar .avatar, .app-bar .wallet-chip { transition: box-shadow .4s var(--ease-soft), filter .4s var(--ease-soft), transform .45s var(--ease-soft), background-color .4s var(--ease-soft); }
+.app-bar.is-scrolled .avatar { box-shadow: none; }
+.app-bar.is-scrolled .wallet-chip { filter: none; }
 .app-bar.is-scrolled::before { opacity: 1; }
 .top-nav { position: relative; width: 375px; padding: 16px; display: flex; align-items: center; justify-content: space-between; }
 .avatar { width: 40px; height: 40px; border-radius: 200px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-subtle); box-shadow: 0 4px 6px -4px rgba(15,14,37,.08), 0 10px 15px -3px rgba(15,14,37,.1); display: grid; place-items: center; }
@@ -71,7 +73,7 @@ html, body { overflow: hidden; }
 .logo { width: 106px; height: 40px; display: grid; place-items: center; }
 .wallet-chip { height: 40px; padding: 10px 12px; gap: 4px; display: flex; align-items: center; border-radius: 30px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-subtle); filter: drop-shadow(0 4px 3px rgba(15,14,37,.08)) drop-shadow(0 10px 7.5px rgba(15,14,37,.1)); }
 
-.vehicle-line { top: calc(var(--sat) + 72px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; color: var(--spiro-fg-muted-blend); white-space: nowrap; }
+.vehicle-line { top: calc(var(--sat) + 72px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; color: var(--spiro-fg-default-60); white-space: nowrap; }
 .vehicle-line > span:first-child { margin-right: 6px; }
 .vehicle-line > img:nth-of-type(1) { margin-right: 6px; }
 
@@ -80,23 +82,43 @@ html, body { overflow: hidden; }
 .gauge { width: 146px; height: 146px; left: 50%; margin-left: -73px; bottom: -1.31px; display: grid; place-items: center; }
 .gauge-rot { position: relative; width: 103.238px; height: 103.238px; transform: rotate(45deg); }
 .gauge-rot img { position: absolute; left: -3.004px; top: -3.004px; }
-.range { left: 0; right: 0; top: 80px; text-align: center; }
-.range-unit { left: 132px; top: 124px; display: flex; gap: 2px; align-items: center; color: var(--spiro-fg-subtle); }
+.range { left: 0; right: 0; top: 82px; text-align: center; }
+.range-unit { left: 135px; top: 125px; display: flex; gap: 2px; align-items: center; color: var(--spiro-fg-subtle); }
 .range-unit img { transform: rotate(180deg); }
-.parked-icon { left: 41.6px; top: 89px; width: 26px; height: 26px; transform: scaleX(-1); }
-.stat { top: 118px; transform: translateX(-50%); white-space: nowrap; }
-.stat-left { left: 57px; }
-.stat-right { left: 276px; }
-.battery-icon { left: 263px; top: 89px; transform: rotate(90deg); }
+.running-icon { left: 42.6px; top: 90px; width: 26px; height: 26px; transform: scaleX(-1); }
+.speed { height: 1px; }
+.speed.s1 { left: 68.5px; top: 103.5px; }
+.speed.s2 { left: 70.5px; top: 105.5px; }
+.speed.s3 { left: 73.5px; top: 107.5px; }
+.gauge-rot img.gauge-low-fill { left: 16.075px; top: 88.506px; }
+.stat-right.is-low { color: var(--spiro-danger-default); }
+.stat { top: 119px; transform: translateX(-50%); white-space: nowrap; }
+.stat-left { left: 58px; }
+.stat-right { left: 277.5px; }
+.battery-icon { left: 264px; top: 90px; transform: rotate(90deg); }
 .updated { left: 0; right: 0; top: 162px; text-align: center; padding-left: 2px; color: var(--spiro-fg-subtle); }
 
-.bike { left: 44px; top: calc(var(--sat) + 56px); width: 306px; height: 306px; object-fit: cover; pointer-events: none; }
+.bike { left: 21px; top: calc(var(--sat) + 44px); width: 332px; height: 332px; object-fit: cover; pointer-events: none; }
 
 /* ---------- Content ---------- */
-.content { display: flex; flex-direction: column; gap: 28px; padding-bottom: calc(96px + var(--sab) + 24px); }
+.content { display: flex; flex-direction: column; gap: 28px; padding-bottom: calc(172px + var(--sab) + 24px); }
 .section { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .section-nearby { gap: 8px; }
 .section-header { width: 335px; height: 24px; display: flex; align-items: center; }
+
+/* Needs attention: 300-wide action cards that snap, pager below */
+.section-attention { gap: 12px; }
+.attention-rail { width: 375px; display: flex; gap: 8px; padding: 0 20px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; overscroll-behavior: none; }
+.attention-rail::-webkit-scrollbar { display: none; }
+.att-card { flex: 0 0 300px; height: 64px; padding: 8px 10px; display: flex; align-items: center; gap: 12px; border-radius: 16px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); scroll-snap-align: start; scroll-snap-stop: always; }
+.att-card.is-danger { background: var(--spiro-danger-bg); border-color: var(--spiro-danger-border); }
+.att-icon { flex: 0 0 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; background: var(--spiro-bg-subtle); }
+.att-card.is-danger .att-icon { background: var(--spiro-bg-contrast); }
+.att-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.att-copy > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.is-warning { color: var(--spiro-warning-fg); }
+.att-action { flex: 0 0 auto; height: 32px; padding: 0 12px; display: grid; place-items: center; border-radius: 16px; background: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); font: 600 12px/12px "DM Sans", sans-serif; letter-spacing: -0.02em; }
+.pager.pager-inline { position: static; transform: none; }
 
 /* Offer carousel */
 .carousel { width: 375px; height: 318px; position: relative; }
@@ -114,7 +136,7 @@ html, body { overflow: hidden; }
 .offer-copy { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .offer-arrow { flex: 0 0 32px; height: 32px; border-radius: 16px; background: var(--spiro-fg-default); display: grid; place-items: center; }
 .offer-badge { position: absolute; top: 0; left: 0; right: 0; height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--spiro-decorative-bg-cyan-dark); }
-.offer-scrim { position: absolute; inset: 0; background: var(--fg-on-accent-60); opacity: .6; }
+.offer-scrim { position: absolute; inset: 0; background: var(--spiro-fg-on-accent-60); opacity: .6; }
 .offer-badge > :not(.offer-scrim) { position: relative; }
 
 .pager { position: absolute; top: 312px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; }
@@ -157,9 +179,17 @@ html, body { overflow: hidden; }
 .product-img img { position: absolute; left: 16.43px; top: 7px; width: 110.478px; height: 77px; object-fit: contain; }
 .product-details { padding: 4px 12px 0; display: flex; flex-direction: column; gap: 2px; }
 
-/* ---------- Floating bar › Home/Tab bar ---------- */
+/* ---------- Floating bar › Home/Bottom strip container + Home/Tab bar ---------- */
+.strip { margin: 0 -16px; padding: 6px 16px 8px; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; overscroll-behavior: none; pointer-events: auto; }
+.strip::-webkit-scrollbar { display: none; }
+.strip-tile { flex: 0 0 311px; height: 62px; padding: 11px 14px 11px 10px; display: flex; align-items: center; gap: 12px; border-radius: 31px; background: var(--spiro-bg-contrast-80); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1px solid var(--spiro-border-default); box-shadow: 0 2px 2px rgba(15,14,37,.08), 0 4px 3px rgba(15,14,37,.1); scroll-snap-align: start; scroll-snap-stop: always; }
+.strip-lead { flex: 0 0 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; background: var(--spiro-accent-subtle); color: var(--spiro-accent-default); }
+.strip-lead .ico { width: 20px; height: 20px; }
+.strip-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.strip-code { flex: 0 0 auto; padding: 4px 10px; border-radius: 10px; background: var(--spiro-bg-subtle); }
+.strip-action { flex: 0 0 auto; height: 40px; padding: 0 14px; display: grid; place-items: center; border-radius: 999px; background: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); font: 600 14px/15px "DM Sans", sans-serif; letter-spacing: -0.02em; }
 .floating-bar { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; padding: 0 16px var(--sab); pointer-events: none; }
-.tab-bar { position: relative; height: 62px; padding: 4px; display: flex; align-items: center; border-radius: 31px; background: rgba(255,255,255,.84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1px solid var(--spiro-border-default); filter: drop-shadow(0 2px 2px rgba(15,14,37,.08)) drop-shadow(0 4px 3px rgba(15,14,37,.1)); pointer-events: auto; transition: height .5s var(--ease-soft), width .5s var(--ease-soft); }
+.tab-bar { position: relative; height: 62px; padding: 4px; display: flex; align-items: center; border-radius: 31px; background: var(--spiro-bg-contrast-80); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1px solid var(--spiro-border-default); filter: drop-shadow(0 2px 2px rgba(15,14,37,.08)) drop-shadow(0 4px 3px rgba(15,14,37,.1)); pointer-events: auto; transition: height .5s var(--ease-soft), width .5s var(--ease-soft); }
 .tab-lozenge { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 27px; background: var(--spiro-bg-white); transition: transform .5s var(--ease-soft); }
 .tab { position: relative; flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--spiro-fg-muted); }
 .tab .ico { width: 22px; height: 22px; transition: transform .4s var(--ease-soft); }
@@ -173,19 +203,19 @@ html, body { overflow: hidden; }
 .tab-bar.is-scrolled .tab { gap: 0; }
 .tab-bar.is-scrolled .tab-label { opacity: 0; height: 0; overflow: hidden; }
 
-.toast { position: absolute; z-index: 7; left: 50%; bottom: calc(var(--sab) + 80px); transform: translate(-50%, 12px); padding: 10px 16px; border-radius: 999px; background: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .35s var(--ease-soft), transform .5s var(--ease-soft); }
+.toast { position: absolute; z-index: 7; left: 50%; bottom: calc(var(--sab) + 156px); transform: translate(-50%, 12px); padding: 10px 16px; border-radius: 999px; background: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .35s var(--ease-soft), transform .5s var(--ease-soft); }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- Pressed states: soft scale 0.98 + bg/subtle on light surfaces ----------
    Press in fast (.15s), let go slowly (.45s) so the release feels soft. */
-.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line {
+.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line, .att-card, .strip-tile {
   transition: transform .45s var(--ease-soft), background-color .4s var(--ease-soft), color .3s, border-color .3s, filter .4s var(--ease-soft), opacity .4s var(--ease-soft);
 }
 .is-pressed { transform: scale(.98); transition-duration: .15s; }
 .vehicle-line.is-pressed { transform: translateX(-50%) scale(.98); opacity: .6; }
 /* Nearby card (map) only scales: no colour change. */
 .view-all.is-pressed, .product.is-pressed, .avatar.is-pressed, .wallet-chip.is-pressed,
-.chip:not(.is-selected).is-pressed { background: var(--spiro-bg-subtle); }
+.chip:not(.is-selected).is-pressed, .att-card:not(.is-danger).is-pressed { background: var(--spiro-bg-subtle); }
 .offer-card.is-pressed { filter: brightness(.96); }
 .tab.is-pressed .ico { transform: scale(.9); transition-duration: .15s; }
 

@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line, .tab';
+  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line, .att-card, .strip-tile, .tab';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -46,23 +46,28 @@
     toastTimer = setTimeout(() => toast.classList.remove('is-on'), 1800);
   }
 
-  // ---- Offer carousel: pager follows the card in front; dots scroll to a card ----
+  // ---- Snapping rails with a pager (Needs attention, offers): pager follows the card in front; dots scroll to a card ----
+  function railPager(track, dots) {
+    const items = [...track.children];
+    const step = () => items[1].offsetLeft - items[0].offsetLeft;
+    const activeIndex = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      if (track.scrollLeft >= max - 2) return items.length - 1;
+      return Math.round(track.scrollLeft / step());
+    };
+    const sync = () => {
+      const i = activeIndex();
+      dots.forEach((d, k) => { d.classList.toggle('is-active', k === i); d.setAttribute('aria-selected', k === i); });
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    dots.forEach((d, k) => d.addEventListener('click', () => track.scrollTo({ left: k * step(), behavior: 'smooth' })));
+    sync();
+  }
   const track = $('#carousel');
   const cards = $$('.offer-card', track);
-  const dots = $$('#pager .dot');
-  const step = () => cards[1].offsetLeft - cards[0].offsetLeft; // 240 + 12
-  function activeIndex() {
-    const max = track.scrollWidth - track.clientWidth;
-    if (track.scrollLeft >= max - 2) return cards.length - 1;
-    return Math.round(track.scrollLeft / step());
-  }
-  function syncPager() {
-    const i = activeIndex();
-    dots.forEach((d, k) => { d.classList.toggle('is-active', k === i); d.setAttribute('aria-selected', k === i); });
-  }
-  track.addEventListener('scroll', () => requestAnimationFrame(syncPager), { passive: true });
-  dots.forEach((d, k) => d.addEventListener('click', () => track.scrollTo({ left: k * step(), behavior: 'smooth' })));
-  syncPager();
+  railPager(track, $$('#pager .dot'));
+  railPager($('#attention'), $$('#att-pager .dot'));
+  $$('.att-card, .strip-tile').forEach(el => el.addEventListener('click', e => { e.preventDefault(); say(el.dataset.msg + ' (next round)'); }));
 
   const offerNames = { refer: 'Refer & Earn', postpaid: 'Spiro Postpaid', spares: 'Spares Store' };
   cards.forEach(c => c.addEventListener('click', e => { e.preventDefault(); say(`${offerNames[c.dataset.offer]} opens here (next round)`); }));

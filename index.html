@@ -12,17 +12,17 @@
 <link rel="apple-touch-icon" href="assets/app-icon.png">
 <meta name="robots" content="noindex, nofollow">
 <title>Spiro Home Prototype</title>
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="tokens.css?v=h1">
+<link rel="stylesheet" href="styles.css?v=h1">
 </head>
 <body>
-<!-- Prototype of Figma "Spiro - Consumer App 2.0" › Homepage Rewamp › Home › F2 (6396:17586).
+<!-- Prototype of Figma "Spiro - Consumer App 2.0" › Homepage Rewamp › Home › H1 · Home — several actions, 2 live (4690:7648); scrolled H4 (6774:28168).
      Component ↔ Figma node map: README.md. Throwaway prototype code, not the app stack. -->
 <div class="device">
   <div class="screen" id="screen">
 
     <!-- Hero: vehicle header. Positions are Figma frame coordinates minus the 44px status bar. -->
-    <section class="hero" data-figma="6396:17586">
+    <section class="hero" data-figma="4690:7648">
       <div class="hero-bg"><img src="assets/bg-states.png" alt=""></div>
 
       <button class="vehicle-line body-16" aria-label="Switch vehicle">
@@ -30,28 +30,54 @@
         <img src="assets/vehicle-chevron.svg" width="17.9977" height="17.9977" alt="">
       </button>
 
-      <!-- Vehicle status card (6396:17598) -->
+      <!-- Vehicle status card (4690:7776): Running, low battery -->
       <div class="vehicle-card">
         <div class="gauge">
           <div class="gauge-rot">
-            <img src="assets/gauge-track.svg" width="105.459" height="105.156" alt="">
-            <img src="assets/gauge-1570.svg" width="105.459" height="105.156" alt="">
-            <img src="assets/gauge-fill.svg" width="87.6331" height="104.957" alt="">
+            <img src="assets/gauge-low-track.svg" width="105.459" height="105.156" alt="">
+            <img class="gauge-low-fill" src="assets/gauge-low-fill.svg" width="18.422" height="13.6493" alt="">
           </div>
         </div>
-        <p class="range display-44">76</p>
+        <p class="range display-44">5</p>
         <p class="range-unit body-16">km left <img src="assets/alert-circle.svg" width="16" height="16" alt=""></p>
-        <img class="parked-icon" src="assets/parked-bike.svg" alt="">
-        <p class="stat stat-left heading-18">Parked</p>
-        <p class="stat stat-right heading-18">78%</p>
-        <img class="battery-icon" src="assets/battery-vertical.svg" width="26" height="26" alt="">
-        <p class="updated body-14">Last updated: 5 min ago</p>
+        <span class="running-icon"><img src="assets/running-icon.svg" width="26.2005" height="26" alt=""></span>
+        <img class="speed s1" src="assets/speed-line-1.svg" width="7" height="1" alt="">
+        <img class="speed s2" src="assets/speed-line-2.svg" width="10" height="1" alt="">
+        <img class="speed s3" src="assets/speed-line-3.svg" width="3" height="1" alt="">
+        <p class="stat stat-left heading-18">Running</p>
+        <p class="stat stat-right heading-18 is-low">7%</p>
+        <img class="battery-icon" src="assets/battery-low.svg" width="26" height="26" alt="">
+        <p class="updated body-14">Last updated: Just now</p>
       </div>
 
-      <img class="bike" src="assets/bike.png" alt="Your Ekon 450m">
+      <img class="bike" src="assets/bike-running.png" alt="Your Ekon 450m, running">
     </section>
 
     <main class="content">
+
+      <!-- Needs attention: rail of action cards, 300 wide, with pager -->
+      <section class="section section-attention">
+        <div class="attention-rail" id="attention">
+          <a class="att-card is-danger" href="#" data-msg="Swap station route opens here">
+            <span class="att-icon"><img src="assets/att-swap-danger.svg" width="20" height="20" alt=""></span>
+            <span class="att-copy"><span class="heading-16">Battery running low</span><span class="body-14 muted">1.2 km · Ngara</span></span>
+            <span class="att-action">Swap</span>
+          </a>
+          <a class="att-card" href="#" data-msg="Postpaid bill opens here">
+            <span class="att-icon"><img src="assets/att-dues.svg" width="20" height="20" alt=""></span>
+            <span class="att-copy"><span class="heading-16">Postpaid bill due</span><span class="body-14 is-warning">KES 2,400 by 15 Nov</span></span>
+            <span class="att-action">Pay</span>
+          </a>
+          <a class="att-card" href="#" data-msg="Service booking opens here">
+            <span class="att-icon"><img src="assets/att-wrench.svg" width="20" height="20" alt=""></span>
+            <span class="att-copy"><span class="heading-16">Service due in 120 km</span><span class="body-14 muted">1.8 km · Ngara centre</span></span>
+            <span class="att-action">Book</span>
+          </a>
+        </div>
+        <div class="pager pager-inline" id="att-pager" role="tablist" aria-label="Needs attention">
+          <button class="dot" aria-label="Item 1"></button><button class="dot" aria-label="Item 2"></button><button class="dot" aria-label="Item 3"></button>
+        </div>
+      </section>
 
       <!-- For you -->
       <section class="section section-foryou">
@@ -148,9 +174,9 @@
     <h1 class="heading-18">Find us</h1>
     <p class="body-14 muted">Swap stations and service centres on a map. Not designed yet.</p>
   </section>
-  <section class="page" id="page-support" data-page="support" aria-hidden="true">
-    <h1 class="heading-18">Support</h1>
-    <p class="body-14 muted">Help topics and chat with Spiro. Not designed yet.</p>
+  <section class="page" id="page-shop" data-page="shop" aria-hidden="true">
+    <h1 class="heading-18">Shop</h1>
+    <p class="body-14 muted">Helmets, insurance, protection plans and spares. Not designed yet.</p>
   </section>
 
   <!-- App bar: status bar + Top Nav (4936:13893), pinned. Scrolled look from Home Screen (scrolled) 3:11639:
@@ -169,18 +195,30 @@
   <!-- Fake iOS chrome, shown only on desktop preview -->
   <div class="fake-status" aria-hidden="true"><span>9:41</span><img src="assets/status-icons.svg" width="66.6004" height="11.3333" alt=""></div>
 
-  <!-- Floating bar › Home/Tab bar (6782:32497), Scrolled=false|true -->
+  <!-- Floating bar: Home/Bottom strip container (live actions, stays when scrolled) + Home/Tab bar, Scrolled=false|true -->
   <nav class="floating-bar">
+    <div class="strip" id="strip">
+      <a class="strip-tile" href="#" data-msg="Service check-in code">
+        <span class="strip-lead"><span class="ico" style="--icon:url(assets/key.svg)"></span></span>
+        <span class="strip-copy"><span class="heading-16 ellipsis">Ready to start service</span><span class="body-14 muted ellipsis">Show at Ngara centre</span></span>
+        <span class="strip-code heading-18">4821</span>
+      </a>
+      <a class="strip-tile" href="#" data-msg="Bike pickup details">
+        <span class="strip-lead"><span class="ico" style="--icon:url(assets/bike-icon.svg)"></span></span>
+        <span class="strip-copy"><span class="heading-16 ellipsis">Your bike is ready</span><span class="body-14 muted ellipsis">Ngara centre · until 18:00</span></span>
+        <span class="strip-action">Action</span>
+      </a>
+    </div>
     <div class="tab-bar" id="tabbar">
       <span class="tab-lozenge" aria-hidden="true"></span>
       <button class="tab is-active" data-tab="home" data-icon="assets/home.svg" data-active-icon="assets/home-filled.svg"><span class="ico" style="--icon:url(assets/home-filled.svg)"></span><span class="tab-label">Home</span></button>
       <button class="tab" data-tab="find" data-icon="assets/map-pin.svg" data-active-icon="assets/map-pin-filled.svg"><span class="ico" style="--icon:url(assets/map-pin.svg)"></span><span class="tab-label">Find us</span></button>
-      <button class="tab" data-tab="support" data-icon="assets/support.svg" data-active-icon="assets/support-filled.svg"><span class="ico" style="--icon:url(assets/support.svg)"></span><span class="tab-label">Support</span></button>
+      <button class="tab" data-tab="shop" data-icon="assets/shopping-bag.svg"><span class="ico" style="--icon:url(assets/shopping-bag.svg)"></span><span class="tab-label">Shop</span></button>
     </div>
   </nav>
   <div class="fake-home-indicator" aria-hidden="true"></div>
   <div class="toast body-14" id="toast" role="status"></div>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=h1"></script>
 </body>
 </html>
