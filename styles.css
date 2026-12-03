@@ -375,3 +375,61 @@ html, body { overflow: hidden; }
 /* Bottom strip rides down with the tab bar when it collapses (62 to 48: 14px), same motion */
 .strip-dock { transition: transform .5s var(--ease-soft); }
 .device:has(.tab-bar.is-scrolled) .strip-dock { transform: translateY(14px); }
+
+/* ---------- App opening and Home loading (2026-12-03) ---------- */
+/* Splash: full screen, above the status bar. Shows the first frame until the Lottie is ready. */
+.launch { position: absolute; z-index: 20; inset: 0; display: none; background: url(assets/lottie/splash-first.jpg) center / cover; }
+.launch.is-on { display: block; }
+.launch.is-ready { background: none; }
+/* lottie-web loses the splash's luma matte after the white line (frame 60), so the opening is CSS:
+   two accent/default doors part from the line to reveal Home loading, as in "Splash_home Screen 4". */
+.launch-doors { position: absolute; inset: 0; display: none; }
+.launch.is-opening .launch-doors { display: block; }
+.launch.is-opening .launch-anim { visibility: hidden; }
+.launch.is-opening { background: none; }
+.door { position: absolute; top: 0; bottom: 0; width: calc(50% - 5px); background: var(--spiro-accent-default); }
+.door-l { left: 0; }
+.door-r { right: 0; }
+.launch.is-open .door { transition: transform .42s cubic-bezier(0.65, 0, 0.35, 1); }
+.launch.is-open .door-l { transform: translateX(-100%); }
+.launch.is-open .door-r { transform: translateX(100%); }
+.launch-anim { position: absolute; inset: 0; }
+.launch-anim svg { display: block; }
+
+/* Shimmer: bg/subtle with a soft bg/contrast sweep */
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.skel, .view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all, .vehicle-line, .section-header) {
+  background: linear-gradient(100deg, var(--spiro-bg-subtle) 35%, var(--spiro-bg-contrast) 50%, var(--spiro-bg-subtle) 65%) !important;
+  background-size: 250% 100% !important;
+  animation: shimmer 1.4s linear infinite;
+}
+.view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all, .vehicle-line, .section-header) {
+  color: transparent !important; border-color: transparent !important; box-shadow: none !important; filter: none !important; pointer-events: none;
+}
+.view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all, .vehicle-line) > * { visibility: hidden; }
+.view-home.is-loading .section-header { width: 96px; border-radius: 8px; }
+.view-home.is-loading .vehicle-line { border-radius: 8px; }
+.view-home.is-loading :is(.pager, .bike, .strip-dock) { visibility: hidden; }
+.view-home.is-loading .vehicle-card > * { visibility: hidden; }
+
+/* Vehicle card skeleton: two stat blocks, the gauge, the updated line */
+.vc-skel, .bike-loading { display: none; pointer-events: none; }
+.view-home.is-loading .vc-skel, .view-home.is-loading .bike-loading { display: block; }
+.vc-skel { top: calc(var(--sat) + 258px); left: 21px; width: 334px; height: 191px; }
+.vc-skel > * { position: absolute; border-radius: 8px; }
+.sk-side { top: 92px; width: 64px; height: 44px; }
+.sk-l { left: 34px; }
+.sk-r { right: 34px; }
+.sk-mid { left: 117px; top: 64px; width: 100px; height: 76px; border-radius: 50px 50px 12px 12px; }
+.sk-line { left: 97px; top: 160px; width: 140px; height: 12px; }
+/* Generic Idle bike (1000 x 1000) in the bike slot */
+.bike-loading { left: 21px; top: calc(var(--sat) + 44px); width: 332px; height: 332px; }
+
+/* Content fades in when loading ends */
+@keyframes reveal { from { opacity: 0; } }
+.view-home.is-reveal :is(.bike, .vehicle-card > *, .content > *, .strip-dock) { animation: reveal .45s var(--ease-soft) both; }
+
+/* Settings footer: Reset to default + Apply */
+.dbg-foot { display: flex; gap: 8px; }
+.dbg-foot > * { flex: 1; }
+.dbg-apply { height: 44px; border-radius: 999px; background: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); }

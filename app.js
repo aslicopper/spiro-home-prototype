@@ -206,7 +206,7 @@
     }
     if (e.target.closest('.strip-dismiss')) {
       tile.classList.add('is-leaving');
-      setTimeout(() => { settings.strip[tile.dataset.key] = false; save(); renderStrip(); renderDebug(); }, 300);
+      setTimeout(() => { settings.strip[tile.dataset.key] = false; save(); renderStrip(); }, 300);
       return;
     }
     if (tile.dataset.key === 'rate') return; // the stars are the action
@@ -220,7 +220,6 @@
   });
 
   function renderHome() { renderVehicle(); renderAttention(); renderOffers(); renderStrip(); }
-  renderHome();
 
   const offerNames = { refer: 'Refer & Earn', postpaid: 'Spiro Postpaid', spares: 'Spares Store' };
   cards.forEach(c => c.addEventListener('click', e => { e.preventDefault(); say(`${offerNames[c.dataset.offer]} opens here (next round)`); }));
@@ -418,7 +417,10 @@
     { title: 'Bottom strip', type: 'toggles', key: 'strip', note: 'Hidden when all are off. One tile fills the row',
       items: STRIP.map(t => [t.key, t.title, `Trailing: ${t.trailing}`]) },
   ];
+  // The menu edits a draft; Apply saves it and reopens the app (splash, then Home loading).
+  let draft = clone(settings);
   function renderDebug() {
+    const settings = draft;
     dbgBody.innerHTML = GROUPS.map(g => {
       const head = `<p class="label-12">${g.title.toUpperCase()}${g.note ? ` · ${g.note}` : ''}</p>`;
       if (g.type === 'seg') {
@@ -433,14 +435,75 @@
   dbgBody.addEventListener('click', e => {
     const seg = e.target.closest('.dbg-seg button');
     const row = e.target.closest('.dbg-row');
-    if (seg) { settings[seg.dataset.key] = seg.dataset.val; }
-    else if (row) { const g = settings[row.dataset.group]; g[row.dataset.item] = !g[row.dataset.item]; }
+    if (seg) { draft[seg.dataset.key] = seg.dataset.val; }
+    else if (row) { const g = draft[row.dataset.group]; g[row.dataset.item] = !g[row.dataset.item]; }
     else return;
-    save(); renderDebug(); renderHome();
+    renderDebug();
   });
-  $('#dbg-reset').addEventListener('click', () => { settings = clone(DEFAULTS); save(); renderDebug(); renderHome(); });
-  const openDebug = () => { renderDebug(); dbg.classList.add('is-on'); dbg.setAttribute('aria-hidden', 'false'); };
+  $('#dbg-reset').addEventListener('click', () => { draft = clone(DEFAULTS); renderDebug(); });
+  $('#dbg-apply').addEventListener('click', () => { settings = clone(draft); save(); closeDebug(); setTimeout(launch, 250); });
+  const openDebug = () => { draft = clone(settings); renderDebug(); dbg.classList.add('is-on'); dbg.setAttribute('aria-hidden', 'false'); };
   const closeDebug = () => { dbg.classList.remove('is-on'); dbg.setAttribute('aria-hidden', 'true'); };
   $('#avatar').addEventListener('click', openDebug);
+
+  // ---- App opening: splash Lottie, then Home loading (Generic Idle bike + shimmer), then content ----
+  // Runs when the prototype opens and after Apply in the settings menu.
+  const launchEl = $('#launch');
+  const homeView = $('#view-home');
+  const LOADING_MS = 1400;
+  let splash = null, splashReady = null, idleBike = null, launchTimer = null;
+  if (window.lottie) {
+    splash = lottie.loadAnimation({ container: $('#launch-anim'), renderer: 'svg', loop: false, autoplay: false,
+      path: 'assets/lottie/splash.json', rendererSettings: { preserveAspectRatio: 'xMidYMid slice' } });
+    splashReady = new Promise(res => { splash.addEventListener('DOMLoaded', res); splash.addEventListener('data_failed', res); });
+    idleBike = lottie.loadAnimation({ container: $('#bike-loading'), renderer: 'svg', loop: true, autoplay: false,
+      path: 'assets/lottie/bike-idle.json' });
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const LINE_FRAME = 60; // the white line, full height: the doors take over from here
+  const openDoors = () => {
+    launchEl.classList.add('is-opening');
+    void launchEl.offsetWidth; // commit the closed doors before they part (rAF is throttled in background tabs)
+    launchEl.classList.add('is-open');
+    return wait(440);
+  };
+  function playSplash() {
+    if (!splash) return wait(900).then(openDoors); // Lottie did not load (offline): first frame, then open
+    return Promise.race([splashReady, wait(6000)]).then(() => new Promise(res => {
+      if (!splash.isLoaded) return res();
+      launchEl.classList.add('is-ready');
+      const done = () => { splash.removeEventListener('complete', done); res(); };
+      splash.addEventListener('complete', done);
+      splash.playSegments([0, LINE_FRAME], true);
+    })).then(openDoors);
+  }
+  let launchRun = 0;
+  function launch() {
+    const run = ++launchRun; // a newer Apply wins over a launch still playing
+    clearTimeout(launchTimer);
+    // Back to Home, at the top, with the bar full size
+    if (current !== 'home') $('.tab[data-tab="home"]').click();
+    screen.scrollTop = 0;
+    bar.classList.remove('is-scrolled');
+    appbar.classList.remove('is-scrolled');
+    homeView.classList.remove('is-reveal');
+    homeView.classList.add('is-loading');
+    renderHome();
+    if (idleBike) idleBike.play();
+    launchEl.classList.remove('is-ready', 'is-opening', 'is-open');
+    launchEl.classList.add('is-on');
+    playSplash().then(() => {
+      if (run !== launchRun) return;
+      launchEl.classList.remove('is-on', 'is-opening', 'is-open', 'is-ready');
+      launchTimer = setTimeout(() => {
+        homeView.classList.remove('is-loading');
+        homeView.classList.add('is-reveal');
+        if (idleBike) idleBike.pause();
+        setTimeout(() => homeView.classList.remove('is-reveal'), 500);
+      }, LOADING_MS);
+    });
+  }
+  launch();
+
   $$('[data-close]', dbg).forEach(el => el.addEventListener('click', closeDebug));
 })();
