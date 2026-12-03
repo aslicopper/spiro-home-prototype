@@ -454,6 +454,14 @@ html, body { overflow: hidden; }
 [data-cat="service"], [data-cat="charging"] { --big-glyph: var(--pin-glyph); }
 .view-find.is-selected .fpin-big { opacity: 1; transform: none; }
 .view-find.is-selected .fpin-named.is-picked { opacity: 0; }
+/* Swap and service: the Lottie pin replaces the CSS big pin and starts exactly on the small pin */
+.view-find.lottie-pin .fpin-big { opacity: 0 !important; }
+.fpins .fpin-named.is-lottie { opacity: 0; transition: none; }
+.fpin-lottie { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; display: none; }
+.fpin-lottie.is-on { display: block; }
+.fpin-lottie > span { position: absolute; inset: 0; }
+.fpin-lottie > span[hidden] { display: none; }
+.fpin-lottie svg { display: block; }
 
 .ftop { position: absolute; z-index: 2; left: 16px; top: calc(var(--sat) + 8px); width: 343px; height: 40px; display: flex; justify-content: center; }
 .fcat { height: 40px; padding: 0 10px 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 999px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); color: var(--spiro-fg-default); white-space: nowrap; filter: drop-shadow(0 4px 3px rgba(15,14,37,.08)) drop-shadow(0 10px 7.5px rgba(15,14,37,.1)); }

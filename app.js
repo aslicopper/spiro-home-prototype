@@ -536,12 +536,70 @@
     const big = $('.fpin-big');
     big.style.left = `${parseFloat(pin.style.left) - 18}px`;
     big.style.top = `${parseFloat(pin.style.top) - 36}px`;
+    growPin(pin);
     fview.classList.add('is-selected');
     fdetail.classList.add('is-on');
     fdetail.setAttribute('aria-hidden', 'false');
     syncTabbar();
   }
-  function closeDetail() {
+  // M3 pin Lotties (swap, service). Comp 1000x1000; x, y = small-pin circle centre at the first frame, d = its diameter.
+  // Charging has no Lottie and keeps the CSS big pin.
+  const PIN_ANIM = { swap: { x: 468.6, y: 522.7, d: 104 }, service: { x: 468.1, y: 516.5, d: 112 } };
+  const pinBox = $('.fpin-lottie');
+  const pinAnims = {};
+  let pinNow = null, pinToken = 0;
+  function pinAnim(kind, phase) {
+    const key = `${kind}-${phase}`;
+    if (!pinAnims[key] && window.lottie) {
+      const el = document.createElement('span');
+      el.hidden = true;
+      pinBox.append(el);
+      const a = lottie.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: false, path: `assets/lottie/pin-${key}.json` });
+      a.el = el;
+      pinAnims[key] = a;
+    }
+    return pinAnims[key];
+  }
+  function playPin(a) {
+    Object.values(pinAnims).forEach(o => { o.el.hidden = o !== a; });
+    const go = () => a.goToAndPlay(0, true);
+    if (a.isLoaded) go(); else a.addEventListener('DOMLoaded', go);
+  }
+  function pinDone() {
+    pinToken++;
+    if (pinNow) pinNow.pin.classList.remove('is-lottie');
+    pinNow = null;
+    pinBox.classList.remove('is-on');
+    fview.classList.remove('lottie-pin');
+  }
+  function growPin(pin) {
+    pinDone();
+    const m = PIN_ANIM[cat], grow = m && pinAnim(cat, 'grow');
+    if (!grow) return;
+    const s = 24 / m.d * 1000, icon = $('.fpin-icon', pin);
+    const cx = pin.offsetLeft + icon.offsetLeft + 12, cy = pin.offsetTop + icon.offsetTop + 12;
+    Object.assign(pinBox.style, { width: `${s}px`, height: `${s}px`, left: `${cx - m.x / 1000 * s}px`, top: `${cy - m.y / 1000 * s}px` });
+    pinBox.classList.add('is-on');
+    fview.classList.add('lottie-pin');
+    pin.classList.add('is-lottie');
+    pinNow = { pin, kind: cat };
+    playPin(grow);
+  }
+  function shrinkPin(instant) {
+    if (!pinNow) return;
+    const shrink = pinAnim(pinNow.kind, 'shrink');
+    if (instant || !shrink) return pinDone();
+    const t = ++pinToken;
+    playPin(shrink);
+    shrink.addEventListener('complete', function end() {
+      shrink.removeEventListener('complete', end);
+      if (t === pinToken) pinDone();
+    });
+  }
+  if (window.lottie) ['swap', 'service'].forEach(k => { pinAnim(k, 'grow'); pinAnim(k, 'shrink'); });
+
+  function closeDetail(instant) {
+    shrinkPin(instant);
     fview.classList.remove('is-selected');
     fdetail.classList.remove('is-on');
     fdetail.setAttribute('aria-hidden', 'true');
@@ -564,7 +622,7 @@
   $('#fcat').addEventListener('click', openPicker);
   fpick.addEventListener('click', e => {
     const opt = e.target.closest('.fpick-opt');
-    if (opt) { $$('.fpick-opt').forEach(o => o.classList.toggle('is-on', o === opt)); if (opt.dataset.cat !== cat) { closeDetail(); setCat(opt.dataset.cat); } setTimeout(closePicker, 180); return; }
+    if (opt) { $$('.fpick-opt').forEach(o => o.classList.toggle('is-on', o === opt)); if (opt.dataset.cat !== cat) { closeDetail(true); setCat(opt.dataset.cat); } setTimeout(closePicker, 180); return; }
     if (e.target.closest('[data-pick-close]')) closePicker();
   });
 
@@ -583,7 +641,7 @@
   $('#fhistory-body').addEventListener('click', e => { if (e.target.closest('.fh-row')) say('Swap receipt opens here (next round)'); });
 
   // Back to the plain Find us page (launch, leaving the tab)
-  function resetFind() { closeDetail(); closePicker(); closeHistory(); if (sheetState !== 'down') placeSheet('down'); }
+  function resetFind() { closeDetail(true); closePicker(); closeHistory(); if (sheetState !== 'down') placeSheet('down'); }
   setCat('swap');
 
   // Home > Nearby > View all opens Find us on the same category with the list up.
