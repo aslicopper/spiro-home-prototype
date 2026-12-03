@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .fsearch, .tab';
+  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -91,6 +91,7 @@
     offers: '3',
     attention: { battery: false, bill: false, service: false },
     strip: { booked: false, rate: false, code: false, ready: false, offer: false },
+    appOpen: 'none', // a sheet over Home after the app opens (F1 rate swap, F2 rate service, F3 offer)
   };
   const KEY = 'spiro-home-proto-settings-v2'; // v2 (2026-12-03): clean default, older saved choices are dropped
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -132,11 +133,31 @@
       <img class="battery-icon" src="assets/battery-vertical.svg" width="26" height="26" alt="">
       <p class="updated body-14">Last updated: 5 min ago</p>`,
   };
+  // Service states (SV1–SV5, 7077:65244): the hero card follows the service ticket, 236 tall.
+  const STEPS = ['Booked', 'Estimate', 'Service', 'Ready'];
+  const SERVICE = {
+    booked: { title: 'Service booked', sub: 'Take it to Stima Plaza', done: 1, cur: 0, cta: 'View service ticket' },
+    otp: { otp: '347475', place: 'Stima Plaza Service Centre · until 10 pm', cta: 'View service ticket' },
+    estimate: { title: 'Estimate ready', sub: 'KES 1,888.48 · 6 items', done: 2, cur: 1, cta: 'View and approve', dark: true },
+    servicing: { title: 'Being serviced', sub: 'Ready today by 5:00 pm', done: 2, prog: true, cur: 2, cta: 'View service ticket' },
+    pickup: { title: 'Ready for pickup', sub: 'Stima Plaza · until 10 pm', done: 4, cur: 3, cta: 'Directions', dark: true },
+  };
+  const serviceHTML = s => (s.otp
+    ? `<div class="sv-code"><p class="body-14">Share this OTP when you arrive</p><div class="sv-digits">${[...s.otp].map(d => `<span class="heading-24">${d}</span>`).join('')}</div></div>
+       <p class="sv-place body-14">${s.place}</p>`
+    : `<div class="sv-status"><p class="heading-18">${s.title}</p><p class="body-14 ellipsis">${s.sub}</p></div>
+       <div class="sv-steps"><div class="sv-segs">${STEPS.map((_, k) => `<span class="${k < s.done ? 'is-done' : (s.prog && k === s.done ? 'is-prog' : '')}"></span>`).join('')}</div>
+       <div class="sv-labels body-12">${STEPS.map((l, k) => `<span class="${k === s.cur ? 'is-cur' : ''}">${l}</span>`).join('')}</div></div>`)
+    + `<button class="sv-cta heading-14${s.dark ? ' is-dark' : ''}">${s.cta}</button>`;
+  $('#vehicle-card').addEventListener('click', e => { const b = e.target.closest('.sv-cta'); if (b) say(`${b.textContent} opens here (next round)`); });
   function renderVehicle() {
     const parked = settings.vehicle === 'parked';
+    const service = SERVICE[settings.vehicle];
     const card = $('#vehicle-card');
-    card.innerHTML = VEHICLE[settings.vehicle];
+    card.innerHTML = service ? serviceHTML(service) : VEHICLE[settings.vehicle];
     card.classList.toggle('is-parked', parked);
+    card.classList.toggle('is-service', !!service);
+    $('.hero').classList.toggle('is-tall', !!service);
     const bike = $('#bike');
     bike.src = parked ? 'assets/bike.png' : 'assets/bike-running.png';
     bike.classList.toggle('is-parked', parked);
@@ -302,6 +323,7 @@
     if (name === 'home' && t.classList.contains('is-active')) screen.scrollTo({ top: 0, behavior: 'smooth' });
     setTab(t);
     showPage(name === 'home' ? null : name);
+    syncTabbar();
     appbar.classList.toggle('is-scrolled', name === 'home' && screen.scrollTop > 4);
   }));
 
@@ -322,84 +344,256 @@
     lastY = y;
   }, { passive: true });
 
-  // ---- Find us: category chips set the sheet title; the sheet drags (or the handle taps) between down and open ----
-  // Station lists per category (M1 swap, M4 service centres, M8 charging). Names after the first are placeholders.
+  // ---- Find us (Figma section "Find us" 6920:16444) ----
+  // Category dropdown + picker (M9), History button (Swap history), sheet down/up/search (M1, M2, M7),
+  // filters, favourites, station detail (M3). Station names after the first and the closed ones are ours.
+  const CATS = {
+    swap: { label: 'Swap stations', icon: 'swap-filled.svg', search: 'Search swap stations...',
+      pins: [['Westlands', 20, 148], ['Parklands', 276, 128], ['Kilimani', 299, 308], ['Upper Hill', 48, 338], ['Kileleshwa', 210, 88], ['Ngara', 176, 176]] },
+    service: { label: 'Service centres', icon: 'wrench-filled.svg', search: 'Search service centres...',
+      pins: [['Westlands', 20, 148], ['Industrial Area', 263, 128], ['Kilimani', 299, 308], ['Upper Hill', 48, 338], ['Pangani', 217, 88], ['Ngara', 176, 176]] },
+    charging: { label: 'Charging stations', icon: 'plug-filled.svg', search: 'Search charging points...', // ours: not in the M9 picker yet
+      pins: [['Westlands', 20, 148], ['Parklands', 276, 128], ['Kilimani', 299, 308], ['Upper Hill', 48, 338], ['Pangani', 217, 88], ['Ngara', 176, 176]] },
+  };
+  // [name, address, open, distance, availability (ok | busy | none), minutes, hours line]
+  const S = (name, addr, open, dist, a, mins, hours) => ({ name, addr, open, dist, a, mins, hours });
   const STATIONS = {
     swap: [
-      ['Stima Plaza Swap Station', 'Stima Plaza, Kolobot Road, Parklands, Nairobi, Kenya', 'Open', '1.3 km', 'ok'],
-      ['Ngara Swap Station', 'Ngara Road, opposite Ngara Market, Nairobi', 'Open 24 hours', '3 km', 'ok'],
-      ['Pangani Swap Station', 'Thika Road, Pangani, Nairobi', 'Closes soon', '3.3 km', 'busy'],
+      S('Stima Plaza Swap Station', 'Stima Plaza, Kolobot Road, Parklands, Nairobi, Kenya', 'Open', '1.3 km', 'ok', '4 mins', 'Until 10 pm'),
+      S('Ngara Swap Station', 'Ngara Road, opposite Ngara Market, Nairobi', 'Open 24 hours', '3 km', 'ok', '8 mins', 'All day'),
+      S('Pangani Swap Station', 'Thika Road, Pangani, Nairobi', 'Closes soon', '3.3 km', 'busy', '9 mins', 'Until 8 pm'),
+      S('Kangemi Jogoo Road Swap Station', 'Jogoo Road, Kangemi, Nairobi', 'Open', '3.3 km', 'ok', '9 mins', 'Until 10 pm'),
+      S('Kilimani Swap Station', 'Argwings Kodhek Road, Kilimani, Nairobi', 'Closed', '4.1 km', 'none', '12 mins', 'Opens 6 am'),
     ],
     service: [
-      ['Ngara Service Centre', 'Ngara Road, next to Ngara Market, Nairobi', 'Open', '1.8 km'],
-      ['Kibera Service Centre', 'Kibera Drive, Kibera, Nairobi', 'Open', '4.2 km'],
-      ['Industrial Area Service Centre', 'Enterprise Road, Industrial Area, Nairobi', 'Closes soon', '5.1 km'],
+      S('Stima Plaza Swap Centre', 'Stima Plaza, Kolobot Road, Parklands, Nairobi, Kenya', 'Open', '3.3 km', 'none', '9 mins', 'Until 6 pm'),
+      S('Ngara Service Centre', 'Ngara Road, next to Ngara Market, Nairobi', 'Open', '1.8 km', 'none', '6 mins', 'Until 6 pm'),
+      S('Industrial Area Service Centre', 'Enterprise Road, Industrial Area, Nairobi', 'Closes soon', '5.1 km', 'none', '14 mins', 'Until 5 pm'),
+      S('Kibera Service Centre', 'Kibera Drive, Kibera, Nairobi', 'Closed', '4.2 km', 'none', '12 mins', 'Opens 8 am'),
     ],
     charging: [
-      ['Stima Plaza Charging Point', 'Stima Plaza, Kolobot Road, Parklands, Nairobi, Kenya', 'Open', '1.3 km', 'ok'],
-      ['Ngara Charging Point', 'Ngara Road, opposite Ngara Market, Nairobi', 'Open 24 hours', '3 km', 'ok'],
-      ['Pangani Charging Point', 'Thika Road, Pangani, Nairobi', 'Closes soon', '3.3 km', 'busy'],
+      S('Stima Plaza Charging Point', 'Stima Plaza, Kolobot Road, Parklands, Nairobi, Kenya', 'Open', '1.3 km', 'ok', '4 mins', 'Until 10 pm'),
+      S('Ngara Charging Point', 'Ngara Road, opposite Ngara Market, Nairobi', 'Open 24 hours', '3 km', 'ok', '8 mins', 'All day'),
+      S('Pangani Charging Point', 'Thika Road, Pangani, Nairobi', 'Closes soon', '3.3 km', 'busy', '9 mins', 'Until 8 pm'),
     ],
   };
-  const dot = '<img src="assets/dot-gray.svg" width="4" height="4" alt="">';
-  const avail = a => !a ? '' : dot + (a === 'ok'
-    ? '<span class="avail is-ok"><img src="assets/batt-green.svg" width="20" height="20" alt="">Available</span>'
-    : '<span class="avail is-busy"><img src="assets/batt-red.svg" width="20" height="20" alt="">High demand</span>');
-  function renderStations(cat) {
-    $('#fsheet-list').innerHTML = STATIONS[cat].map(([name, addr, open, dist, a]) => `
-        <a class="station-card" href="#">
-          <span class="station-top"><span class="station-names"><span class="heading-18">${name}</span><span class="body-16 station-addr">${addr}</span></span><span class="heart"><img src="assets/heart.svg" width="20" height="17.593" alt=""></span></span>
-          <span class="station-meta-row heading-16"><span class="${open === 'Closes soon' ? 'st-soon' : 'st-open'}">${open}</span>${dot}<span class="dist">${dist}</span>${avail(a)}</span>
-        </a>`).join('');
-    $('#fsheet-list').scrollTop = 0;
-  }
-  $('#fsheet-list').addEventListener('click', e => { if (e.target.closest('.station-card')) { e.preventDefault(); say('Station detail comes next'); } });
-  $$('#fchips .fchip').forEach(chip => chip.addEventListener('click', () => {
-    $$('#fchips .fchip').forEach(c => c.classList.toggle('is-selected', c === chip));
-    $('#fsheet-title').textContent = chip.dataset.title;
-    switchPins($('#fmap'), chip.dataset.cat);
-    renderStations(chip.dataset.cat);
-  }));
+  const fview = $('#view-find');
+  const fmap = $('#fmap');
   const sheet = $('#fsheet');
-  const sheetTravel = () => sheet.offsetTop - (sheet.parentElement.querySelector('.fchips').offsetTop + 52); // open = just under the chips
-  let sheetOpen = false;
-  // Home > Nearby > View all opens Find us on the same category with the list up.
-  const openFindUs = cat => {
-    $(`#fchips .fchip[data-cat="${cat}"]`).click();
-    $('.tab[data-tab="find"]').click();
-    requestAnimationFrame(() => placeSheet(true));
-  };
-  $('#nearby-all').addEventListener('click', e => { e.preventDefault(); openFindUs($('#chips .chip.is-selected').dataset.cat); });
-  const placeSheet = (open) => {
-    sheetOpen = open;
-    sheet.classList.toggle('is-open', open);
-    sheet.style.transform = open ? `translateY(${-sheetTravel()}px)` : '';
-  };
+  const flist = $('#fsheet-list');
+  const fsearch = $('#fsearch');
+  const fdetail = $('#fdetail');
+  const fpick = $('#fpick');
+  const fhistory = $('#fhistory');
+  const favs = new Set();
+  let cat = 'swap', filter = 'all', detailAt = null, beforeDetail = 'down';
+  const dot = '<img src="assets/dot-gray.svg" width="4" height="4" alt="">';
+  const openClass = o => (o === 'Closes soon' ? 'st-soon' : o === 'Closed' ? 'st-closed' : 'st-open');
+  const avail = a => (a === 'ok'
+    ? dot + '<span class="avail is-ok"><img src="assets/batt-green.svg" width="20" height="20" alt="">Available</span>'
+    : a === 'busy' ? dot + '<span class="avail is-busy"><img src="assets/batt-red.svg" width="20" height="20" alt="">High demand</span>' : '');
+  const heartImg = on => `<img src="assets/${on ? 'heart-on' : 'heart'}.svg" width="20" height="17.593" alt="">`;
+  function renderPins() {
+    $('#fpins').innerHTML = CATS[cat].pins.map(([n, x, y]) =>
+      `<span class="fpin-named" data-name="${n}" style="left:${x}px;top:${y}px"><span class="fpin-icon"><img src="assets/fpin-named.svg" alt=""><span class="pin-dot"></span></span><span class="fpin-label">${n}</span></span>`).join('');
+  }
+  function renderStations() {
+    const q = fsearch.value.trim().toLowerCase();
+    $('.frecent').textContent = q ? 'Results' : 'Recent';
+    const list = STATIONS[cat].map((s, i) => ({ ...s, i })).filter(s =>
+      (!q || `${s.name} ${s.addr}`.toLowerCase().includes(q)) &&
+      (filter === 'all' || (filter === 'open' && s.open !== 'Closed') || (filter === 'available' && s.a === 'ok') || (filter === 'fav' && favs.has(s.name))));
+    flist.innerHTML = list.map(s => `
+        <a class="station-card" href="#" data-i="${s.i}">
+          <span class="station-top"><span class="station-names"><span class="heading-18">${s.name}</span><span class="body-16 station-addr">${s.addr}</span></span><span class="heart" role="button" aria-label="Favourite" aria-pressed="${favs.has(s.name)}">${heartImg(favs.has(s.name))}</span></span>
+          <span class="station-meta-row heading-16"><span class="${openClass(s.open)}">${s.open}</span>${dot}<span class="dist">${s.dist}</span>${avail(s.a)}</span>
+        </a>`).join('');
+    if (!list.length) {
+      const p = document.createElement('p');
+      p.className = 'fempty body-16';
+      p.textContent = q ? `Nothing matches "${fsearch.value.trim()}"` : filter === 'fav' ? 'Tap the heart on a place to keep it here.' : 'Nothing matches this filter.';
+      flist.append(p);
+    }
+  }
+  function setCat(next) {
+    cat = next;
+    const c = CATS[cat];
+    $('#fcat-label').textContent = c.label;
+    $('#fcat-ico').style.setProperty('--icon', `url(assets/${c.icon})`);
+    fsearch.placeholder = c.search;
+    $('#fhist').hidden = false;
+    if (fmap.dataset.cat !== cat) {
+      fmap.classList.add('is-switching');
+      setTimeout(() => { fmap.dataset.cat = cat; renderPins(); fmap.classList.remove('is-switching'); }, 180);
+    } else renderPins();
+    renderStations();
+    flist.scrollTop = 0;
+  }
+
+  // Sheet: down (M1, top 484), up (M2, over the top controls), search (M7, top 158; the tab bar hides)
+  let sheetState = 'down';
+  const sheetOffset = st => (st === 'down' ? 0 : $('#ftop').offsetTop + (st === 'search' ? 106 : 0) - sheet.offsetTop);
+  const tabbarHidden = () => sheetState === 'search' || fdetail.classList.contains('is-on') || fhistory.classList.contains('is-on');
+  const syncTabbar = () => device.classList.toggle('no-tabbar', current === 'find' && tabbarHidden());
+  function placeSheet(st) {
+    sheetState = st;
+    sheet.dataset.state = st;
+    sheet.classList.toggle('is-open', st !== 'down');
+    sheet.style.transform = st === 'down' ? '' : `translateY(${sheetOffset(st)}px)`;
+    if (st !== 'search' && document.activeElement === fsearch) fsearch.blur();
+    syncTabbar();
+  }
+  // iOS scrolls the page to show the field; put it back while the sheet rises to it
+  const unscroll = () => { window.scrollTo(0, 0); [device, fview, sheet].forEach(el => { el.scrollTop = 0; }); };
+  fsearch.addEventListener('focus', () => {
+    if (sheetState !== 'search') placeSheet('search');
+    [0, 60, 300, 550].forEach(t => setTimeout(unscroll, t));
+  });
+  fsearch.addEventListener('input', renderStations);
+  fsearch.addEventListener('keydown', e => { if (e.key === 'Enter') fsearch.blur(); });
+  $('#fsearch-close').addEventListener('click', () => { fsearch.value = ''; placeSheet('down'); renderStations(); });
   let drag = null;
-  const startDrag = e => { drag = { y: e.clientY, moved: 0, base: sheetOpen ? -sheetTravel() : 0 }; sheet.classList.add('is-dragging'); };
-  ['#fsheet-grab', '.fsheet-head'].forEach(sel => $(sel).addEventListener('pointerdown', e => {
-    if (e.target.closest('.fsearch')) return;
-    startDrag(e);
+  $('#fsheet-grab').addEventListener('pointerdown', e => {
+    drag = { y: e.clientY, moved: 0, base: sheetOffset(sheetState) };
+    sheet.classList.add('is-dragging');
     e.currentTarget.setPointerCapture(e.pointerId);
-  }));
+  });
   document.addEventListener('pointermove', e => {
     if (!drag) return;
     const zoom = parseFloat(device.style.zoom) || 1;
     drag.moved = (e.clientY - drag.y) / zoom;
-    const t = Math.max(-sheetTravel(), Math.min(0, drag.base + drag.moved));
-    sheet.style.transform = `translateY(${t}px)`;
+    sheet.style.transform = `translateY(${Math.max(sheetOffset('up'), Math.min(0, drag.base + drag.moved))}px)`;
   });
   const endDrag = () => {
     if (!drag) return;
     sheet.classList.remove('is-dragging');
     const { moved } = drag;
     drag = null;
-    if (Math.abs(moved) < 6) placeSheet(!sheetOpen);       // a tap toggles
-    else placeSheet(moved < 0 ? moved < -40 || sheetOpen : !(moved > 40) && sheetOpen);
+    if (Math.abs(moved) < 6) placeSheet(sheetState === 'down' ? 'up' : 'down'); // a tap toggles
+    else if (moved < -40) placeSheet(sheetState === 'search' ? 'search' : 'up');
+    else if (moved > 40) placeSheet('down');
+    else placeSheet(sheetState);
   };
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
-  $('.fsearch').addEventListener('click', () => say('Search comes next'));
+
+  $('#ffilters').addEventListener('click', e => {
+    const f = e.target.closest('.ffilter');
+    if (!f) return;
+    filter = f.dataset.f;
+    $$('.ffilter').forEach(x => x.classList.toggle('is-on', x === f));
+    renderStations();
+  });
+  const toggleFav = name => { if (favs.has(name)) favs.delete(name); else favs.add(name); };
+  flist.addEventListener('click', e => {
+    const card = e.target.closest('.station-card');
+    if (!card) return;
+    e.preventDefault();
+    const s = STATIONS[cat][+card.dataset.i];
+    if (e.target.closest('.heart')) { const y = flist.scrollTop; toggleFav(s.name); renderStations(); flist.scrollTop = y; return; }
+    openDetail(+card.dataset.i);
+  });
+  $('#fpins').addEventListener('click', e => {
+    const pin = e.target.closest('.fpin-named');
+    if (!pin) return;
+    const i = STATIONS[cat].findIndex(s => s.name.startsWith(pin.dataset.name));
+    openDetail(i < 0 ? 0 : i);
+  });
+
+  // M3 Station detail
+  function renderDetail() {
+    const s = STATIONS[cat][detailAt];
+    const fav = favs.has(s.name);
+    const block = cat === 'service' ? '' : s.a === 'busy'
+      ? `<div class="fd-block is-busy"><span class="fd-ic"><img src="assets/batt-red.svg" width="22.857" height="22.857" alt=""></span><span class="fd-t"><span class="heading-16 is-busy">High demand</span><span class="body-16">Few charged batteries</span></span></div>`
+      : s.a === 'ok' ? `<div class="fd-block"><span class="fd-ic"><img src="assets/batt-green-lg.svg" width="22.857" height="22.857" alt=""></span><span class="fd-t"><span class="heading-16">${cat === 'charging' ? 'Chargers free' : 'Batteries available'}</span><span class="body-16">${cat === 'charging' ? '2 of 4 free now' : '100% fully charged'}</span></span></div>` : '';
+    const openCls = s.open === 'Closes soon' ? ' is-soon' : s.open === 'Closed' ? ' is-plain' : '';
+    fdetail.innerHTML = `
+      <div class="fd-top">
+        <div class="fd-head"><div class="fd-names"><p class="heading-24">${s.name}</p><p class="body-16 fd-addr">${s.addr}</p></div>
+          <button class="fd-x" aria-label="Close"><img src="assets/fu-x.svg" width="20" height="20" alt=""></button></div>
+        <div class="fd-info">${block}
+          <div class="fd-row">
+            <div class="fd-cell"><span class="fd-ic"><img src="assets/fu-clock-22.svg" width="22" height="22" alt=""></span><span class="fd-t"><span class="heading-16${openCls}">${s.open === 'Open 24 hours' ? 'Open' : s.open}</span><span class="body-16">${s.hours}</span></span></div>
+            <div class="fd-cell"><span class="fd-ic"><img src="assets/nav-arrow.svg" width="22.857" height="22.857" alt=""></span><span class="fd-t"><span class="heading-16 is-plain">${s.dist}</span><span class="body-16">${s.mins}</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="fd-actions">
+        <button class="fd-heart${fav ? ' is-on' : ''}" aria-label="Favourite" aria-pressed="${fav}">${heartImg(fav)}</button>
+        <button class="fd-go heading-16">Navigate →</button>
+      </div>`;
+  }
+  function openDetail(i) {
+    detailAt = i;
+    beforeDetail = sheetState;
+    if (document.activeElement === fsearch) fsearch.blur();
+    renderDetail();
+    const name = STATIONS[cat][i].name;
+    const pins = $$('#fpins .fpin-named');
+    const pin = pins.find(p => name.startsWith(p.dataset.name)) || pins.find(p => p.dataset.name === 'Ngara');
+    pins.forEach(p => p.classList.toggle('is-picked', p === pin));
+    const big = $('.fpin-big');
+    big.style.left = `${parseFloat(pin.style.left) - 18}px`;
+    big.style.top = `${parseFloat(pin.style.top) - 36}px`;
+    fview.classList.add('is-selected');
+    fdetail.classList.add('is-on');
+    fdetail.setAttribute('aria-hidden', 'false');
+    syncTabbar();
+  }
+  function closeDetail() {
+    fview.classList.remove('is-selected');
+    fdetail.classList.remove('is-on');
+    fdetail.setAttribute('aria-hidden', 'true');
+    syncTabbar();
+  }
+  fdetail.addEventListener('click', e => {
+    if (e.target.closest('.fd-x')) closeDetail();
+    else if (e.target.closest('.fd-heart')) { toggleFav(STATIONS[cat][detailAt].name); renderDetail(); renderStations(); }
+    else if (e.target.closest('.fd-go')) say('Directions open in Maps (next round)');
+  });
+
+  // M9 Category picker: Swap stations, Service centres (Figma) and Charging stations (ours)
+  function openPicker() {
+    $('#fpick-opts').innerHTML = Object.entries(CATS).map(([k, c]) =>
+      `<button class="fpick-opt body-16${k === cat ? ' is-on' : ''}" data-cat="${k}"><span class="fcat-ico" style="--icon:url(assets/${c.icon})"></span>${c.label}</button>`).join('');
+    fpick.classList.add('is-on');
+    fpick.setAttribute('aria-hidden', 'false');
+  }
+  const closePicker = () => { fpick.classList.remove('is-on'); fpick.setAttribute('aria-hidden', 'true'); };
+  $('#fcat').addEventListener('click', openPicker);
+  fpick.addEventListener('click', e => {
+    const opt = e.target.closest('.fpick-opt');
+    if (opt) { $$('.fpick-opt').forEach(o => o.classList.toggle('is-on', o === opt)); if (opt.dataset.cat !== cat) { closeDetail(); setCat(opt.dataset.cat); } setTimeout(closePicker, 180); return; }
+    if (e.target.closest('[data-pick-close]')) closePicker();
+  });
+
+  // Swap history (6938:17638)
+  const HISTORY = [['Today', 1], ['Yesterday', 5]];
+  $('#fhistory-body').innerHTML = '<p class="heading-24">Swap History</p><div class="fh-groups">' + HISTORY.map(([label, n]) =>
+    `<div class="fh-group"><p class="caps-12">${label}</p>${Array.from({ length: n }, () => `
+      <button class="fh-row"><span class="fh-ic"><img src="assets/hist-swap.svg" width="15.5" height="15.5" alt=""></span>
+        <span class="fh-main"><span class="fh-top heading-18"><span class="fh-name">Stima plaza</span><span class="fh-price">KES 124</span><img class="fh-chev" src="assets/hist-chev.svg" width="6" height="10.5" alt=""></span>
+        <span class="fh-sub body-14"><span class="fh-when ellipsis">Jun 15, 2025 • 2:34 pm</span><span class="fh-used">70% Used</span></span></span>
+      </button>`).join('')}</div>`).join('') + '</div>';
+  const openHistory = () => { fhistory.scrollTop = 0; fhistory.classList.add('is-on'); fhistory.setAttribute('aria-hidden', 'false'); syncTabbar(); };
+  const closeHistory = () => { fhistory.classList.remove('is-on'); fhistory.setAttribute('aria-hidden', 'true'); syncTabbar(); };
+  $('#fhist').addEventListener('click', openHistory);
+  $('#fhistory-back').addEventListener('click', closeHistory);
+  $('#fhistory-body').addEventListener('click', e => { if (e.target.closest('.fh-row')) say('Swap receipt opens here (next round)'); });
+
+  // Back to the plain Find us page (launch, leaving the tab)
+  function resetFind() { closeDetail(); closePicker(); closeHistory(); if (sheetState !== 'down') placeSheet('down'); }
+  setCat('swap');
+
+  // Home > Nearby > View all opens Find us on the same category with the list up.
+  const openFindUs = c => {
+    resetFind();
+    setCat(c);
+    $('.tab[data-tab="find"]').click();
+    requestAnimationFrame(() => placeSheet('up'));
+  };
+  $('#nearby-all').addEventListener('click', e => { e.preventDefault(); openFindUs($('#chips .chip.is-selected').dataset.cat); });
 
   // ---- Support: topics start a chat (not built yet) ----
   $$('.topic').forEach(t => t.addEventListener('click', () => say(`${t.textContent.trim()} chat opens here (next round)`)));
@@ -410,12 +604,19 @@
   const dbg = $('#dbg');
   const dbgBody = $('#dbg-body');
   const GROUPS = [
-    { title: 'Vehicle card', type: 'seg', key: 'vehicle', options: [['running', 'Running · 7%'], ['parked', 'Parked · 78%']] },
+    { title: 'Vehicle card', type: 'radio', key: 'vehicle', options: [
+      ['parked', 'Parked · 78%', 'Default'], ['running', 'Running · 7%', 'Low battery'],
+      ['booked', 'Service booked', 'SV1 · take it to the centre'], ['otp', 'Service booked · OTP', 'SV2 · share the code at the centre'],
+      ['estimate', 'Estimate ready', 'SV3 · approve in the hero'], ['servicing', 'Being serviced', 'SV4 · ready today by 5:00 pm'],
+      ['pickup', 'Ready for pickup', 'SV5 · directions in the hero']] },
     { title: 'For you offers', type: 'seg', key: 'offers', note: 'One offer shows the hero card', options: [['1', '1 · hero'], ['2', '2'], ['3', '3']] },
     { title: 'Needs attention', type: 'toggles', key: 'attention', note: 'Hidden when all are off',
       items: ATTENTION.map(a => [a.key, a.title, a.detail]) },
     { title: 'Bottom strip', type: 'toggles', key: 'strip', note: 'Hidden when all are off. One tile fills the row',
       items: STRIP.map(t => [t.key, t.title, `Trailing: ${t.trailing}`]) },
+    { title: 'App open', type: 'radio', key: 'appOpen', note: 'A sheet after Home loads', options: [
+      ['none', 'Nothing', 'Home only'], ['rate', 'Rate your last swap', 'F1 · Not now leaves it in the strip'],
+      ['service', 'Rate a finished service', 'F2'], ['offer', 'An offer', 'F3 · Refer & Earn']] },
   ];
   // The menu edits a draft; Apply saves it and reopens the app (splash, then Home loading).
   let draft = clone(settings);
@@ -423,6 +624,11 @@
     const settings = draft;
     dbgBody.innerHTML = GROUPS.map(g => {
       const head = `<p class="label-12">${g.title.toUpperCase()}${g.note ? ` · ${g.note}` : ''}</p>`;
+      if (g.type === 'radio') {
+        return `<div class="dbg-group">${head}<div class="dbg-list">${g.options.map(([v, l, d]) =>
+          `<button class="dbg-row dbg-radio" role="radio" aria-checked="${settings[g.key] === v}" data-key="${g.key}" data-val="${v}">
+            <span class="dbg-row-text"><span class="heading-14">${l}</span><span class="body-14">${d}</span></span><span class="dbg-check"></span></button>`).join('')}</div></div>`;
+      }
       if (g.type === 'seg') {
         return `<div class="dbg-group">${head}<div class="dbg-seg">${g.options.map(([v, l]) =>
           `<button class="heading-14${settings[g.key] === v ? ' is-on' : ''}" data-key="${g.key}" data-val="${v}">${l}</button>`).join('')}</div></div>`;
@@ -433,7 +639,7 @@
     }).join('');
   }
   dbgBody.addEventListener('click', e => {
-    const seg = e.target.closest('.dbg-seg button');
+    const seg = e.target.closest('.dbg-seg button, .dbg-radio');
     const row = e.target.closest('.dbg-row');
     if (seg) { draft[seg.dataset.key] = seg.dataset.val; }
     else if (row) { const g = draft[row.dataset.group]; g[row.dataset.item] = !g[row.dataset.item]; }
@@ -477,6 +683,59 @@
       splash.playSegments([0, LINE_FRAME], true);
     })).then(openDoors);
   }
+  // ---- App open sheets (F1–F3), shown once Home has loaded ----
+  const aopen = $('#aopen');
+  const aSheet = $('#aopen-sheet');
+  const X = '<button class="sheet-x" data-aopen-close aria-label="Not now"><img src="assets/fu-x.svg" width="20" height="20" alt=""></button>';
+  const RATE = {
+    rate: { icon: 'icon-swap-24.svg', title: 'How was your swap?', sub: 'Ngara Swap Station · today, 09:12' },
+    service: { icon: 'wrench-filled.svg', title: 'How was the service?', sub: 'Stima Plaza Service Centre · 26 Mar 2026' },
+  };
+  let aKind = null;
+  function showAppOpen(kind) {
+    aKind = kind;
+    const r = RATE[kind];
+    aSheet.setAttribute('aria-label', r ? r.title : 'Offer');
+    aSheet.innerHTML = X + (r ? `
+      <div class="ao-rate">
+        <span class="ao-ic"><span style="--icon:url(assets/${r.icon})"></span></span>
+        <div class="ao-text"><p class="heading-18">${r.title}</p><p class="body-14">${r.sub}</p></div>
+        <div class="ao-stars">${[1, 2, 3, 4, 5].map(n => `<button class="ao-star" data-star="${n}" aria-label="${n} star${n > 1 ? 's' : ''}"><img src="assets/star-36.svg" alt=""></button>`).join('')}</div>
+        <p class="ao-hint body-12">Tap a star to rate</p>
+      </div>` : `
+      <div class="ao-art"><img src="assets/offer-refer.png" alt=""></div>
+      <div class="ao-body">
+        <div class="ao-head"><p class="heading-24">Ride with a friend, get 5 free swaps</p><p class="body-16">Bring a rider to Spiro. When they get their bike and make their first swap, 5 free swaps land in your wallet.</p></div>
+        <div class="ao-how"><p class="caps-12">How it works</p>
+          ${['Share your code with a friend', 'Your friend gets a Spiro bike', 'After their first swap, you get 5 free swaps'].map((t, k) =>
+            `<div class="ao-step"><span class="ao-num heading-14">${k + 1}</span><span class="body-14">${t}</span></div>`).join('')}</div>
+        <div class="ao-div"></div>
+        <p class="ao-note body-12">No limit on friends · offer ends Sunday</p>
+        <button class="ao-cta button-18">Share my code</button>
+      </div>`);
+    aopen.classList.add('is-on');
+    aopen.setAttribute('aria-hidden', 'false');
+  }
+  function closeAppOpen(notNow) {
+    if (!aopen.classList.contains('is-on')) return;
+    aopen.classList.remove('is-on');
+    aopen.setAttribute('aria-hidden', 'true');
+    // F4: "Not now" on the swap rating leaves it waiting in the bottom strip
+    if (notNow && aKind === 'rate' && !settings.strip.rate) { settings.strip.rate = true; save(); setTimeout(renderStrip, 300); }
+  }
+  aopen.addEventListener('click', e => {
+    const star = e.target.closest('.ao-star');
+    if (star) {
+      const n = +star.dataset.star;
+      $$('.ao-star', aSheet).forEach((s, k) => { s.classList.toggle('is-on', k < n); $('img', s).src = `assets/${k < n ? 'star-filled' : 'star-36'}.svg`; });
+      say(`Thanks! You rated ${n} of 5`);
+      setTimeout(() => closeAppOpen(false), 700);
+      return;
+    }
+    if (e.target.closest('.ao-cta')) { say('Share sheet opens here (next round)'); closeAppOpen(false); return; }
+    if (e.target.closest('[data-aopen-close]')) closeAppOpen(true);
+  });
+
   let launchRun = 0;
   function launch() {
     const run = ++launchRun; // a newer Apply wins over a launch still playing
@@ -488,6 +747,8 @@
     appbar.classList.remove('is-scrolled');
     homeView.classList.remove('is-reveal');
     homeView.classList.add('is-loading');
+    resetFind();
+    closeAppOpen(false);
     renderHome();
     if (idleBike) idleBike.play();
     launchEl.classList.remove('is-ready', 'is-opening', 'is-open');
@@ -500,6 +761,7 @@
         homeView.classList.add('is-reveal');
         if (idleBike) idleBike.pause();
         setTimeout(() => homeView.classList.remove('is-reveal'), 500);
+        if (settings.appOpen !== 'none') launchTimer = setTimeout(() => { if (run === launchRun) showAppOpen(settings.appOpen); }, 650);
       }, LOADING_MS);
     });
   }
