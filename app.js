@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back';
+  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .att-card, .hfoot-link, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -88,6 +88,7 @@
   // ---- Home content that the debug menu can change: vehicle state, Needs attention, bottom strip ----
   const DEFAULTS = {
     vehicle: 'parked',
+    connection: 'online', // Hero/Toast: soft offline keeps the stats, hard offline shows the footer only
     offers: '3',
     attention: { battery: false, bill: false, service: false },
     strip: { booked: false, rate: false, code: false, ready: false, offer: false },
@@ -102,38 +103,41 @@
   } catch (e) { /* storage blocked: use defaults */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ } };
 
-  // Vehicle status card: Running, low battery (H1 4690:7776) or Parked (F2 6396:17598)
-  const VEHICLE = {
-    running: `
-      <div class="gauge"><div class="gauge-rot">
-        <img src="assets/gauge-low-track.svg" width="105.459" height="105.156" alt="">
-        <img class="gauge-low-fill" src="assets/gauge-low-fill.svg" width="18.422" height="13.6493" alt="">
-      </div></div>
-      <p class="range display-44">5</p>
-      <p class="range-unit body-16">km left <img src="assets/alert-circle.svg" width="16" height="16" alt=""></p>
-      <span class="running-icon"><img src="assets/running-icon.svg" width="26.2005" height="26" alt=""></span>
-      <img class="speed s1" src="assets/speed-line-1.svg" width="7" height="1" alt="">
-      <img class="speed s2" src="assets/speed-line-2.svg" width="10" height="1" alt="">
-      <img class="speed s3" src="assets/speed-line-3.svg" width="3" height="1" alt="">
-      <p class="stat stat-left heading-18">Running</p>
-      <p class="stat stat-right heading-18 is-low">7%</p>
-      <img class="battery-icon" src="assets/battery-low.svg" width="26" height="26" alt="">
-      <p class="updated body-14">Last updated: Just now</p>`,
-    parked: `
-      <div class="gauge"><div class="gauge-rot">
-        <img src="assets/gauge-track.svg" width="105.459" height="105.156" alt="">
-        <img src="assets/gauge-1570.svg" width="105.459" height="105.156" alt="">
-        <img src="assets/gauge-fill.svg" width="87.6331" height="104.957" alt="">
-      </div></div>
-      <p class="range display-44">76</p>
-      <p class="range-unit body-16">km left <img src="assets/alert-circle.svg" width="16" height="16" alt=""></p>
-      <img class="parked-icon" src="assets/parked-bike.svg" alt="">
-      <p class="stat stat-left heading-18">Parked</p>
-      <p class="stat stat-right heading-18">78%</p>
-      <img class="battery-icon" src="assets/battery-vertical.svg" width="26" height="26" alt="">
-      <p class="updated body-14">Last updated: 5 min ago</p>`,
+  // ---- Hero/Platform (7499:25576): Hero/Stats + Hero/Bike footer online, Hero/Service status on SV1–SV5 ----
+  // Buckets follow the swap legend: 100, 90–99, 41–89, 21–40, 1–20. Gauge fill uses Figma's per-bucket defaults.
+  const BUCKETS = [
+    { min: 100, fill: 1, tone: 'success', batt: 'hero-batt-90.svg' },
+    { min: 90, fill: .96, tone: 'success', batt: 'hero-batt-90.svg' },
+    { min: 41, fill: .85, tone: 'success', batt: 'hero-batt-41.svg' },
+    { min: 21, fill: .35, tone: 'warning', batt: 'hero-batt-21.svg' },
+    { min: 1, fill: .12, tone: 'danger', batt: 'hero-batt-1.svg' },
+  ];
+  const bucket = pct => BUCKETS.find(k => pct >= k.min) || BUCKETS[BUCKETS.length - 1];
+  const BIKES = {
+    running: { state: 'Running', range: 5, pct: 7, img: 'assets/bike-running.png', scaled: true },
+    parked: { state: 'Parked', range: 76, pct: 78, img: 'assets/bike.png' },
   };
-  // Service states (SV1–SV5, 7077:65244): the hero card follows the service ticket, 236 tall.
+  // 225 degree ring: r 51.6 around the gauge centre, gap at the bottom, drawn clockwise from the lower left
+  const R = 51.6, C = 54.5, A0 = 157.5, SWEEP = 225;
+  const pt = deg => { const t = deg * Math.PI / 180; return `${(C + R * Math.cos(t)).toFixed(2)} ${(C + R * Math.sin(t)).toFixed(2)}`; };
+  const arcPath = f => `M${pt(A0)}A${R} ${R} 0 ${SWEEP * f > 180 ? 1 : 0} 1 ${pt(A0 + SWEEP * f)}`;
+  const stateIcon = st => st === 'Running'
+    ? `<img class="st is-running" src="assets/hero-state-running.svg" width="26" height="26" alt=""><img class="sp1" src="assets/hero-speed-1.svg" width="7" height="1" alt=""><img class="sp2" src="assets/hero-speed-2.svg" width="10" height="1" alt=""><img class="sp3" src="assets/hero-speed-3.svg" width="3" height="1" alt="">`
+    : `<img class="st${st === 'Charging' ? ' is-charging' : ''}" src="assets/hero-state-${st.toLowerCase()}.svg" alt="">`;
+  const statsHTML = v => {
+    const k = bucket(v.pct);
+    return `<div class="hstats">
+        <div class="hcol hcol-l"><span class="hico">${stateIcon(v.state)}</span><p class="heading-18">${v.state}</p></div>
+        <div class="hgauge" data-tone="${k.tone}">
+          <svg width="109" height="109" viewBox="0 0 109 109" aria-hidden="true"><path class="trk" d="${arcPath(1)}" fill="none" stroke-width="6" stroke-linecap="round"/><path class="arc" d="${arcPath(k.fill)}" fill="none" stroke-width="6" stroke-linecap="round"/></svg>
+          <p class="display-44">${v.range}</p>
+          <p class="hgauge-unit">km left <img src="assets/alert-circle.svg" width="16" height="16" alt=""></p>
+        </div>
+        <div class="hcol hcol-r"><span class="hico"><img class="bt" src="assets/${k.batt}" alt=""></span><p class="heading-18">${v.pct}%</p></div>
+      </div>`;
+  };
+  const footerHTML = `<div class="hfoot"><div class="hfoot-row"><p class="heading-14">Ekon 450m • KMGL413G</p><button class="hfoot-link">Bike details →</button></div></div>`;
+  // Service states (SV1–SV5): same words and actions as the service ticket
   const STEPS = ['Booked', 'Estimate', 'Service', 'Ready'];
   const SERVICE = {
     booked: { title: 'Service booked', sub: 'Take it to Stima Plaza', done: 1, cur: 0, cta: 'View service ticket' },
@@ -142,25 +146,29 @@
     servicing: { title: 'Being serviced', sub: 'Ready today by 5:00 pm', done: 2, prog: true, cur: 2, cta: 'View service ticket' },
     pickup: { title: 'Ready for pickup', sub: 'Stima Plaza · until 10 pm', done: 4, cur: 3, cta: 'Directions', dark: true },
   };
-  const serviceHTML = s => (s.otp
+  const serviceHTML = s => `<div class="sv${s.otp ? ' is-otp' : ''}">` + (s.otp
     ? `<div class="sv-code"><p class="body-14">Share this OTP when you arrive</p><div class="sv-digits">${[...s.otp].map(d => `<span class="heading-24">${d}</span>`).join('')}</div></div>
        <p class="sv-place body-14">${s.place}</p>`
     : `<div class="sv-status"><p class="heading-18">${s.title}</p><p class="body-14 ellipsis">${s.sub}</p></div>
        <div class="sv-steps"><div class="sv-segs">${STEPS.map((_, k) => `<span class="${k < s.done ? 'is-done' : (s.prog && k === s.done ? 'is-prog' : '')}"></span>`).join('')}</div>
        <div class="sv-labels body-12">${STEPS.map((l, k) => `<span class="${k === s.cur ? 'is-cur' : ''}">${l}</span>`).join('')}</div></div>`)
-    + `<button class="sv-cta heading-14${s.dark ? ' is-dark' : ''}">${s.cta}</button>`;
-  $('#vehicle-card').addEventListener('click', e => { const b = e.target.closest('.sv-cta'); if (b) say(`${b.textContent} opens here (next round)`); });
+    + `<button class="sv-cta button-16${s.dark ? ' is-dark' : ''}">${s.cta}</button></div>`;
+  $('#front-panel').addEventListener('click', e => {
+    const b = e.target.closest('.sv-cta, .hfoot-link');
+    if (b) say(`${b.textContent.replace(' →', '')} opens here (next round)`);
+  });
   function renderVehicle() {
-    const parked = settings.vehicle === 'parked';
     const service = SERVICE[settings.vehicle];
-    const card = $('#vehicle-card');
-    card.innerHTML = service ? serviceHTML(service) : VEHICLE[settings.vehicle];
-    card.classList.toggle('is-parked', parked);
-    card.classList.toggle('is-service', !!service);
+    const bike = BIKES[settings.vehicle] || BIKES.running; // service screens show the Running render, as in Figma
+    const offline = settings.connection !== 'online';
+    const hard = settings.connection === 'hard';
+    $('#front-panel').innerHTML = service ? serviceHTML(service) : (hard ? '' : statsHTML(bike)) + footerHTML;
     $('.hero').classList.toggle('is-tall', !!service);
-    const bike = $('#bike');
-    bike.src = parked ? 'assets/bike.png' : 'assets/bike-running.png';
-    bike.classList.toggle('is-parked', parked);
+    $('.hero').classList.toggle('has-toast', offline);
+    $('#hero-toast').hidden = !offline;
+    const img = $('#bike');
+    img.src = bike.img;
+    img.classList.toggle('is-scaled', !!bike.scaled);
   }
 
   // Needs attention cards (in the order Figma shows them)
@@ -662,11 +670,12 @@
   const dbg = $('#dbg');
   const dbgBody = $('#dbg-body');
   const GROUPS = [
-    { title: 'Vehicle card', type: 'radio', key: 'vehicle', options: [
+    { title: 'Hero', type: 'radio', key: 'vehicle', options: [
       ['parked', 'Parked · 78%', 'Default'], ['running', 'Running · 7%', 'Low battery'],
       ['booked', 'Service booked', 'SV1 · take it to the centre'], ['otp', 'Service booked · OTP', 'SV2 · share the code at the centre'],
       ['estimate', 'Estimate ready', 'SV3 · approve in the hero'], ['servicing', 'Being serviced', 'SV4 · ready today by 5:00 pm'],
       ['pickup', 'Ready for pickup', 'SV5 · directions in the hero']] },
+    { title: 'Bike connection', type: 'seg', key: 'connection', note: 'Offline adds the toast under the hero', options: [['online', 'Online'], ['soft', 'Offline'], ['hard', 'Hard offline']] },
     { title: 'For you offers', type: 'seg', key: 'offers', note: 'One offer shows the hero card', options: [['1', '1 · hero'], ['2', '2'], ['3', '3']] },
     { title: 'Needs attention', type: 'toggles', key: 'attention', note: 'Hidden when all are off',
       items: ATTENTION.map(a => [a.key, a.title, a.detail]) },

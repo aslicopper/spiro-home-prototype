@@ -82,32 +82,8 @@ html, body { overflow: hidden; }
 .logo { width: 106px; height: 40px; display: grid; place-items: center; }
 .wallet-chip { height: 40px; padding: 10px 12px; gap: 4px; display: flex; align-items: center; border-radius: 30px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-subtle); filter: drop-shadow(0 4px 3px rgba(15,14,37,.08)) drop-shadow(0 10px 7.5px rgba(15,14,37,.1)); }
 
-.vehicle-line { top: calc(var(--sat) + 72px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; color: var(--spiro-fg-default-60); white-space: nowrap; }
-.vehicle-line > span:first-child { margin-right: 6px; }
-.vehicle-line > img:nth-of-type(1) { margin-right: 6px; }
 
-.vehicle-card { top: calc(var(--sat) + 258px); left: 21px; width: 334px; height: 191px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); border-radius: 60px 60px 16px 16px; }
-.vehicle-card > * { position: absolute; }
-.gauge { width: 146px; height: 146px; left: 50%; margin-left: -73px; bottom: -1.31px; display: grid; place-items: center; }
-.gauge-rot { position: relative; width: 103.238px; height: 103.238px; transform: rotate(45deg); }
-.gauge-rot img { position: absolute; left: -3.004px; top: -3.004px; }
-.range { left: 0; right: 0; top: 82px; text-align: center; }
-.range-unit { left: 135px; top: 125px; display: flex; gap: 2px; align-items: center; color: var(--spiro-fg-subtle); }
-.range-unit img { transform: rotate(180deg); }
-.running-icon { left: 42.6px; top: 90px; width: 26px; height: 26px; transform: scaleX(-1); }
-.speed { height: 1px; }
-.speed.s1 { left: 68.5px; top: 103.5px; }
-.speed.s2 { left: 70.5px; top: 105.5px; }
-.speed.s3 { left: 73.5px; top: 107.5px; }
-.gauge-rot img.gauge-low-fill { left: 16.075px; top: 88.506px; }
-.stat-right.is-low { color: var(--spiro-danger-default); }
-.stat { top: 119px; transform: translateX(-50%); white-space: nowrap; }
-.stat-left { left: 58px; }
-.stat-right { left: 277.5px; }
-.battery-icon { left: 264px; top: 90px; transform: rotate(90deg); }
-.updated { left: 0; right: 0; top: 162px; text-align: center; padding-left: 2px; color: var(--spiro-fg-subtle); }
 
-.bike { left: 21px; top: calc(var(--sat) + 44px); width: 332px; height: 332px; object-fit: cover; pointer-events: none; }
 
 /* ---------- Content ---------- */
 .content { display: flex; flex-direction: column; gap: 28px; padding-bottom: calc(96px + var(--sab) + 24px); }
@@ -232,12 +208,11 @@ html, body { overflow: hidden; }
 
 /* ---------- Pressed states: soft scale 0.98 + bg/subtle on light surfaces ----------
    Press in fast (.15s), let go slowly (.45s) so the release feels soft. */
-.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .vehicle-line, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .fsearch,
+.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .fsearch,
 .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back {
   transition: transform .45s var(--ease-soft), background-color .4s var(--ease-soft), color .3s, border-color .3s, filter .4s var(--ease-soft), opacity .4s var(--ease-soft);
 }
 .is-pressed { transform: scale(.98); transition-duration: .15s; }
-.vehicle-line.is-pressed { transform: translateX(-50%) scale(.98); opacity: .6; }
 /* Nearby card (map) only scales: no colour change. */
 .view-all.is-pressed, .product.is-pressed, .avatar.is-pressed, .wallet-chip.is-pressed,
 .chip:not(.is-selected).is-pressed, .att-card:not(.is-danger).is-pressed, .station-card.is-pressed, .topic.is-pressed, .tickets-chip.is-pressed,
@@ -251,14 +226,6 @@ html, body { overflow: hidden; }
 
 
 /* ---------- Vehicle card, Parked state (F2 6396:17598). Running is the default above. ---------- */
-.vehicle-card.is-parked .parked-icon { left: 41.6px; top: 89px; width: 26px; height: 26px; transform: scaleX(-1); }
-.vehicle-card.is-parked .stat { top: 118px; }
-.vehicle-card.is-parked .stat-left { left: 57px; }
-.vehicle-card.is-parked .stat-right { left: 276px; }
-.vehicle-card.is-parked .battery-icon { left: 263px; top: 89px; }
-.vehicle-card.is-parked .range { top: 80px; }
-.vehicle-card.is-parked .range-unit { left: 132px; top: 124px; }
-.bike.is-parked { left: 44px; top: calc(var(--sat) + 56px); width: 306px; height: 306px; }
 
 /* ---------- Find us tab: M1 (6920:16445). Figma y minus 44 = below the status bar. ---------- */
 .fmap { position: absolute; left: 0; top: calc(var(--sat) - 44px); width: 375px; height: 560px; overflow: hidden; background: var(--spiro-bg-subtle); }
@@ -404,36 +371,27 @@ html, body { overflow: hidden; }
 
 /* Shimmer: bg/subtle with a soft bg/contrast sweep */
 @keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
-.skel, .view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all, .vehicle-line, .section-header) {
+.skel, .view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all, .section-header) {
   background: linear-gradient(100deg, var(--spiro-bg-subtle) 35%, var(--spiro-bg-contrast) 50%, var(--spiro-bg-subtle) 65%) !important;
   background-size: 250% 100% !important;
   animation: shimmer 1.4s linear infinite;
 }
-.view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all, .vehicle-line, .section-header) {
+.view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all, .section-header) {
   color: transparent !important; border-color: transparent !important; box-shadow: none !important; filter: none !important; pointer-events: none;
 }
-.view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all, .vehicle-line) > * { visibility: hidden; }
+.view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all) > * { visibility: hidden; }
 .view-home.is-loading .section-header { width: 96px; border-radius: 8px; }
-.view-home.is-loading .vehicle-line { border-radius: 8px; }
 .view-home.is-loading :is(.pager, .bike, .strip-dock) { visibility: hidden; }
-.view-home.is-loading .vehicle-card > * { visibility: hidden; }
 
 /* Vehicle card skeleton: two stat blocks, the gauge, the updated line */
 .vc-skel, .bike-loading { display: none; pointer-events: none; }
 .view-home.is-loading .vc-skel, .view-home.is-loading .bike-loading { display: block; }
-.vc-skel { top: calc(var(--sat) + 258px); left: 21px; width: 334px; height: 191px; }
 .vc-skel > * { position: absolute; border-radius: 8px; }
-.sk-side { top: 92px; width: 64px; height: 44px; }
-.sk-l { left: 34px; }
-.sk-r { right: 34px; }
-.sk-mid { left: 117px; top: 64px; width: 100px; height: 76px; border-radius: 50px 50px 12px 12px; }
-.sk-line { left: 97px; top: 160px; width: 140px; height: 12px; }
 /* Generic Idle bike (1000 x 1000) in the bike slot */
-.bike-loading { left: 21px; top: calc(var(--sat) + 44px); width: 332px; height: 332px; }
 
 /* Content fades in when loading ends */
 @keyframes reveal { from { opacity: 0; } }
-.view-home.is-reveal :is(.bike, .vehicle-card > *, .content > *, .strip-dock) { animation: reveal .45s var(--ease-soft) both; }
+.view-home.is-reveal :is(.bike, .front-panel > *, .content > *, .strip-dock) { animation: reveal .45s var(--ease-soft) both; }
 
 /* Settings footer: Reset to default + Apply */
 .dbg-foot { display: flex; gap: 8px; }
@@ -562,26 +520,6 @@ html, body { overflow: hidden; }
 .fh-sub .fh-when { color: var(--spiro-fg-subtle); }
 
 /* ---------- Home: service states in the hero (Figma "Service states" 7077:65244, SV1–SV5) ---------- */
-.hero.is-tall { height: calc(var(--sat) + 510px); }
-.vehicle-card.is-service { height: 236px; }
-.sv-status { left: 23px; top: 61px; width: 286px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
-.sv-status .heading-18 { color: var(--spiro-fg-default); }
-.sv-status .body-14 { color: var(--spiro-fg-muted); }
-.sv-steps { left: 23px; top: 127px; width: 286px; display: flex; flex-direction: column; gap: 6px; }
-.sv-segs, .sv-labels { display: flex; gap: 4px; }
-.sv-segs > span { flex: 1; height: 6px; border-radius: 3px; background: var(--spiro-bg-subtle); }
-.sv-segs > .is-done { background: var(--spiro-success-default); }
-.sv-segs > .is-prog { background: var(--spiro-warning-default); }
-.sv-labels > span { flex: 1; color: var(--spiro-fg-subtle); }
-.sv-labels > .is-cur { color: var(--spiro-fg-default); }
-.sv-code { left: 0; right: 0; top: 59px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.sv-code > .body-14, .sv-place { color: var(--spiro-fg-muted); }
-.sv-digits { display: flex; gap: 8px; }
-.sv-digits > span { width: 40px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--spiro-bg-subtle); color: var(--spiro-fg-default); }
-.sv-place { left: 23px; top: 143px; width: 286px; text-align: center; }
-.sv-cta { left: 23px; top: 175px; width: 286px; height: 40px; border-radius: 999px; background: var(--spiro-bg-canvas); border: 1px solid var(--spiro-border-strong); color: var(--spiro-fg-default); }
-.sv-cta.is-dark { background: var(--spiro-bg-inverse); border-color: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); }
-.vehicle-card.is-service .sv-cta.is-pressed { transform: scale(.98); }
 
 /* ---------- App open sheets (Explorations 7009:17619, F1–F4) ---------- */
 .aopen-sheet { border-radius: 24px 24px 0 0; background: var(--spiro-bg-contrast); }
@@ -613,3 +551,87 @@ html, body { overflow: hidden; }
 .dbg-radio[aria-checked="true"] .dbg-check { border: 6px solid var(--spiro-accent-default); }
 /* iOS Safari scrolls clipped boxes to show a focused field; clip stops that (the sheet moves itself) */
 .device, .view-find, .fsheet { overflow: clip; }
+
+/* ---------- Hero/Platform (7499:25576), finalised 2026-12-09 ---------- */
+/* Panel bottom sits at Figma y 493 (538 on service screens): 16 above the hero's bottom. Taller states grow upwards. */
+.hero.is-tall { height: calc(var(--sat) + 510px); }
+.hero.has-toast { height: calc(var(--sat) + 496px); }
+.hero.is-tall.has-toast { height: calc(var(--sat) + 541px); }
+.platform { left: 21px; bottom: 16px; width: 334px; isolation: isolate; }
+.hero.has-toast .platform { bottom: 47px; } /* the toast hangs 31 below the panel; content moves down with it */
+.platform-unit { position: relative; z-index: 2; display: flex; flex-direction: column; }
+.platform-top { display: block; width: 334px; height: 36px; margin-bottom: -1px; overflow: visible; }
+.front-panel { position: relative; display: flex; flex-direction: column; padding: 0 calc(var(--spiro-space-4) - 1px) calc(var(--spiro-space-4) - 1px); /* Figma strokes take no space */ background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); border-top: 0; border-radius: 0 0 var(--spiro-radius-24) var(--spiro-radius-24); }
+/* Hero/Bike visual (7548:27328): 306 square at x 35, 231 above the platform top, above the platform */
+.platform > .bike, .platform > .bike-loading { position: absolute; z-index: 3; left: 14px; top: -231px; width: 306px; height: 306px; pointer-events: none; }
+.platform > .bike { object-fit: contain; }
+.platform > .bike.is-scaled { left: -1.3px; top: -246.3px; width: 336.6px; height: 336.6px; } /* 332 Assets renders, framed at 1.10 like Figma */
+
+/* Hero/Stats (7516:26393): 302 x 110. Bike state left, Range gauge centred, Battery right */
+.hstats { position: relative; height: 110px; }
+.hcol { position: absolute; top: 28px; width: 82px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--spiro-fg-default); white-space: nowrap; }
+.hcol-l { left: 0; }
+.hcol-r { right: 0; }
+.hico { position: relative; width: 37px; height: 32px; }
+.hico > img { position: absolute; }
+.hico .st { left: 5.5px; top: 6px; width: 26px; height: 26px; transform: scaleX(-1); }
+.hico .st.is-running { left: -.21px; }
+.hico .st.is-charging { top: 0; height: 32px; transform: none; }
+.hico .sp1 { left: 26.21px; top: 19.5px; }
+.hico .sp2 { left: 28.21px; top: 21.5px; }
+.hico .sp3 { left: 31.21px; top: 23.5px; }
+.hico .bt { left: 5.5px; bottom: 0; width: 26px; height: 26px; transform: rotate(90deg); }
+/* Hero/Range gauge (7513:26498): 225 degree ring, track on the 100 ramp step (Ronak's exception) */
+.hgauge { position: absolute; left: 50%; top: 10.5px; width: 103px; height: 103px; margin-left: -51.5px; text-align: center; }
+.hgauge svg { position: absolute; left: -3px; top: -3px; overflow: visible; }
+.hgauge .trk { stroke: var(--gauge-track); }
+.hgauge .arc { stroke: var(--gauge-arc); }
+.hgauge[data-tone="success"] { --gauge-arc: var(--spiro-success-default); --gauge-track: var(--spiro-emerald-100); }
+.hgauge[data-tone="warning"] { --gauge-arc: var(--spiro-warning-default); --gauge-track: var(--spiro-amber-100); }
+.hgauge[data-tone="danger"] { --gauge-arc: var(--spiro-danger-default); --gauge-track: var(--spiro-red-100); }
+.hgauge .display-44 { position: absolute; left: 0; right: 0; top: 14.19px; color: var(--spiro-fg-default); }
+.hgauge-unit { position: absolute; left: 50%; top: 62.5px; transform: translateX(-50%); display: flex; gap: 2px; align-items: center; color: var(--spiro-fg-subtle); font: 600 14px/14px "DM Sans", sans-serif; letter-spacing: -0.02em; white-space: nowrap; }
+.hgauge-unit img { transform: rotate(180deg); }
+/* Hero/Bike footer (7516:26431) */
+.hfoot { display: flex; flex-direction: column; gap: 16px; border-top: 1px solid var(--spiro-border-subtle); padding-top: 16px; }
+.hfoot-row { display: flex; align-items: center; justify-content: space-between; }
+.hfoot-row .heading-14 { color: var(--spiro-fg-muted); }
+.hfoot-link { color: var(--spiro-fg-subtle); font: 600 14px/14px "DM Sans", sans-serif; letter-spacing: -0.02em; white-space: nowrap; }
+
+/* Hero/Service status (7516:26578): SV1–SV5, words and actions follow the service ticket */
+.sv { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 12px; text-align: center; }
+.sv.is-otp { gap: 10px; }
+.sv-status { width: 100%; display: flex; flex-direction: column; gap: 2px; }
+.sv-status .heading-18 { color: var(--spiro-fg-default); }
+.sv-status .body-14 { color: var(--spiro-fg-muted); }
+.sv-steps { width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.sv-segs, .sv-labels { display: flex; gap: 4px; }
+.sv-segs > span { flex: 1; height: 6px; border-radius: 3px; background: var(--spiro-bg-subtle); }
+.sv-segs > .is-done { background: var(--spiro-success-default); }
+.sv-segs > .is-prog { background: var(--spiro-warning-default); }
+.sv-labels > span { flex: 1; color: var(--spiro-fg-subtle); }
+.sv-labels > .is-cur { color: var(--spiro-fg-default); }
+.sv-code { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sv-code > .body-14, .sv-place { width: 100%; color: var(--spiro-fg-muted); }
+.sv-digits { display: flex; gap: 8px; }
+.sv-digits > span { width: 40px; height: 48px; border-radius: var(--spiro-radius-12); display: grid; place-items: center; background: var(--spiro-bg-subtle); color: var(--spiro-fg-default); }
+.sv-cta { width: 100%; padding: 12px 20px; border-radius: var(--spiro-radius-pill); background: var(--spiro-bg-canvas); border: 1px solid var(--spiro-border-strong); color: var(--spiro-fg-default); }
+.sv-cta.is-dark { background: var(--spiro-bg-inverse); border-color: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); }
+.sv-cta.is-pressed { transform: scale(.98); }
+
+/* Hero/Toast (7516:26601): tucks 19 under the panel, lower z-index */
+.hero-toast { position: relative; z-index: 1; margin-top: -19px; padding: 24px 10px 6px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--spiro-bg-subtle); border: 1px solid var(--spiro-border-blend-20); border-radius: 0 0 var(--spiro-radius-24) var(--spiro-radius-24); color: var(--spiro-fg-subtle); }
+.hero-toast[hidden] { display: none; }
+.hero-toast-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--spiro-fg-subtle); }
+
+/* Loading: shimmer over the stats row; the Generic Idle bike plays in the bike slot */
+.vc-skel, .bike-loading { display: none; pointer-events: none; }
+.view-home.is-loading .vc-skel, .view-home.is-loading .bike-loading { display: block; }
+.view-home.is-loading .front-panel > * { visibility: hidden; }
+.vc-skel { position: absolute; left: 16px; right: 16px; top: 35px; height: 165px; }
+.vc-skel > * { position: absolute; border-radius: 8px; }
+.sk-side { top: 28px; width: 64px; height: 61px; }
+.sk-l { left: 9px; }
+.sk-r { right: 9px; }
+.sk-mid { left: 101px; top: 10px; width: 100px; height: 90px; border-radius: 50px 50px 12px 12px; }
+.sk-line { left: 0; right: 0; top: 130px; height: 14px; }
