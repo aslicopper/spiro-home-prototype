@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="assets/app-icon.png">
 <meta name="robots" content="noindex, nofollow">
 <title>Spiro Home Prototype</title>
-<link rel="stylesheet" href="tokens.css?v=h14">
-<link rel="stylesheet" href="styles.css?v=h14">
+<link rel="stylesheet" href="tokens.css?v=h15">
+<link rel="stylesheet" href="styles.css?v=h15">
 </head>
 <body>
 <!-- Prototype of Figma "Spiro - Consumer App 2.0" › Homepage Rewamp › Tabs section (6911:27462): H1 Home, M1 Find us (6920:16445), U1 Support (6911:27781).
@@ -162,8 +162,8 @@
   <!-- App bar: status bar + Home/Top nav (6888:27400), pinned. Scrolled=true: bg/contrast-80, blur, border/subtle. -->
   <header class="app-bar" id="appbar">
     <div class="top-nav">
-      <button class="avatar button-16" id="avatar" aria-label="Profile (opens prototype settings)">AT</button>
-      <div class="logo"><img src="assets/spiro-logo.svg" width="49.6628" height="20.0017" alt="Spiro"></div>
+      <!-- Home/Top nav Leading=Logo (7599:42179): Spiro logo on the left, no centre logo. Tap opens the prototype settings. -->
+      <button class="lead-logo" id="avatar" aria-label="Spiro (opens prototype settings)"></button>
       <!-- Wallet Chip (4936:13890) -->
       <button class="wallet-chip button-16" aria-label="Wallet balance KES 229">
         <img src="assets/wallet.svg" width="18" height="18" alt="">KES 229
@@ -251,6 +251,7 @@
       <button class="tab is-active" data-tab="home" data-icon="assets/home.svg" data-active-icon="assets/home-filled.svg"><span class="ico" style="--icon:url(assets/home-filled.svg)"></span><span class="tab-label">Home</span></button>
       <button class="tab" data-tab="find" data-icon="assets/map-pin.svg" data-active-icon="assets/map-pin-filled.svg"><span class="ico" style="--icon:url(assets/map-pin.svg)"></span><span class="tab-label">Find us</span></button>
       <button class="tab" data-tab="support" data-icon="assets/support.svg" data-active-icon="assets/support-filled.svg"><span class="ico" style="--icon:url(assets/support.svg)"></span><span class="tab-label">Support</span></button>
+      <button class="tab" data-tab="more" data-icon="assets/menu.svg" data-active-icon="assets/menu-filled.svg"><span class="ico" style="--icon:url(assets/menu.svg)"></span><span class="tab-label">More</span></button>
     </div>
   </nav>
   <!-- M3 · Find us — station selected: Station detail (6467:31118). Above the tab bar, which hides. -->
@@ -276,7 +277,7 @@
     <div class="aopen-sheet" id="aopen-sheet" role="dialog"></div>
   </div>
   <div class="fake-home-indicator" aria-hidden="true"></div>
-  <!-- Prototype settings (debug menu): not part of the app. Tap the profile avatar to open. -->
+  <!-- Prototype settings (debug menu): not part of the app. Tap the Spiro logo on Home to open. -->
   <div class="dbg" id="dbg" aria-hidden="true">
     <div class="dbg-scrim" data-close></div>
     <div class="dbg-sheet" role="dialog" aria-label="Prototype settings">
@@ -296,6 +297,6 @@
   <div class="launch is-on" id="launch" aria-hidden="true"><div class="launch-anim" id="launch-anim"></div><div class="launch-doors"><span class="door door-l"></span><span class="door door-r"></span></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
-<script src="app.js?v=h14"></script>
+<script src="app.js?v=h15"></script>
 </body>
 </html>

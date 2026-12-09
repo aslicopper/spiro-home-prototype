@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .avatar, .wallet-chip, .att-card, .hfoot-link, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back';
+  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .hfoot-link, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -324,6 +324,7 @@
   // Without this, leftover momentum (or the smooth scroll to top) re-collapses it.
   let holdOpen = false;
   tabs.forEach(t => t.addEventListener('click', () => {
+    if (t.dataset.tab === 'more') { bar.classList.remove('is-scrolled'); say('More opens here (next round)'); return; }
     holdOpen = true;
     bar.classList.remove('is-scrolled');
     const name = t.dataset.tab;
@@ -665,7 +666,7 @@
   $$('.topic').forEach(t => t.addEventListener('click', () => say(`${t.textContent.trim()} chat opens here (next round)`)));
   $('.tickets-chip').addEventListener('click', () => say('All tickets opens here (next round)'));
 
-  // ---- Prototype settings (debug menu), opened from the profile avatar ----
+  // ---- Prototype settings (debug menu), opened from the Spiro logo on Home ----
   // Each component type has its own settings group. Saved on this device only.
   const dbg = $('#dbg');
   const dbgBody = $('#dbg-body');
