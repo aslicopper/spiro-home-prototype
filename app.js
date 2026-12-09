@@ -84,13 +84,14 @@
     offerPager.refresh();
   }
 
-  // Home starts clean (Parked, 3 offers, no Needs attention, no strip); extras are added from the debug menu.
+  // Home starts clean (Parked, 3 offers, no Needs attention, bottom strip off); extras are added from the debug menu.
   // ---- Home content that the debug menu can change: vehicle state, Needs attention, bottom strip ----
   const DEFAULTS = {
     vehicle: 'parked',
     connection: 'online', // Hero/Toast: soft offline keeps the stats, hard offline shows the footer only
     offers: '3',
     attention: { battery: false, bill: false, service: false },
+    stripOn: 'off', // Bottom strip removed from Home (2026-12-10); kept as a backup behind this setting
     strip: { booked: false, rate: false, code: false, ready: false, offer: false },
     appOpen: 'none', // a sheet over Home after the app opens (F1 rate swap, F2 rate service, F3 offer)
   };
@@ -211,7 +212,7 @@
     dismiss: DISMISS,
   }[t.trailing]);
   function renderStrip() {
-    const list = STRIP.filter(t => settings.strip[t.key]);
+    const list = settings.stripOn === 'on' ? STRIP.filter(t => settings.strip[t.key]) : [];
     strip.innerHTML = list.map(t => `
       <a class="strip-tile${t.icon ? '' : ' no-lead'}" href="#" data-key="${t.key}" data-msg="${t.msg || ''}">
         ${t.icon ? `<span class="strip-lead"><span class="ico" style="--icon:url(assets/${t.icon})"></span></span>` : ''}
@@ -710,10 +711,11 @@
     { title: 'For you offers', type: 'seg', key: 'offers', note: 'One offer shows the hero card', options: [['1', '1 · hero'], ['2', '2'], ['3', '3']] },
     { title: 'Needs attention', type: 'toggles', key: 'attention', note: 'Hidden when all are off',
       items: ATTENTION.map(a => [a.key, a.title, a.detail]) },
-    { title: 'Bottom strip', type: 'toggles', key: 'strip', note: 'Hidden when all are off. One tile fills the row',
+    { title: 'Bottom strip (backup)', type: 'seg', key: 'stripOn', note: 'Removed from Home 2026-12-10', options: [['off', 'Off'], ['on', 'On']] },
+    { title: 'Bottom strip tiles', type: 'toggles', key: 'strip', note: 'Only with the strip on. One tile fills the row',
       items: STRIP.map(t => [t.key, t.title, `Trailing: ${t.trailing}`]) },
     { title: 'App open', type: 'radio', key: 'appOpen', note: 'A sheet after Home loads', options: [
-      ['none', 'Nothing', 'Home only'], ['rate', 'Rate your last swap', 'F1 · Not now leaves it in the strip'],
+      ['none', 'Nothing', 'Home only'], ['rate', 'Rate your last swap', 'F1 · Not now leaves it in the strip (strip on)'],
       ['service', 'Rate a finished service', 'F2'], ['offer', 'An offer', 'F3 · Refer & Earn']] },
   ];
   // The menu edits a draft; Apply saves it and reopens the app (splash, then Home loading).
@@ -819,7 +821,7 @@
     aopen.classList.remove('is-on');
     aopen.setAttribute('aria-hidden', 'true');
     // F4: "Not now" on the swap rating leaves it waiting in the bottom strip
-    if (notNow && aKind === 'rate' && !settings.strip.rate) { settings.strip.rate = true; save(); setTimeout(renderStrip, 300); }
+    if (notNow && aKind === 'rate' && settings.stripOn === 'on' && !settings.strip.rate) { settings.strip.rate = true; save(); setTimeout(renderStrip, 300); }
   }
   aopen.addEventListener('click', e => {
     const star = e.target.closest('.ao-star');

@@ -84,7 +84,7 @@ html, body { overflow: hidden; }
 
 
 /* ---------- Content ---------- */
-.content { display: flex; flex-direction: column; gap: 28px; padding-bottom: calc(96px + var(--sab) + 24px); }
+.content { display: flex; flex-direction: column; gap: 28px; padding-bottom: calc(62px + var(--sab) + 14px); } /* H1: last section ends 14 above the tab bar */
 .view-home.has-strip .content { padding-bottom: calc(172px + var(--sab) + 24px); }
 .section-attention[hidden] { display: none; }
 .section { display: flex; flex-direction: column; align-items: center; gap: 12px; }
