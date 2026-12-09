@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .hfoot-link, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back';
+  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .hfoot-link, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -324,7 +324,6 @@
   // Without this, leftover momentum (or the smooth scroll to top) re-collapses it.
   let holdOpen = false;
   tabs.forEach(t => t.addEventListener('click', () => {
-    if (t.dataset.tab === 'more') { bar.classList.remove('is-scrolled'); say('More opens here (next round)'); return; }
     holdOpen = true;
     bar.classList.remove('is-scrolled');
     const name = t.dataset.tab;
@@ -335,6 +334,37 @@
     syncTabbar();
     appbar.classList.toggle('is-scrolled', name === 'home' && screen.scrollTop > 4);
   }));
+
+  // ---- More tab: rows and buttons are toasts this round; Support and the Nearby rows jump to their tabs ----
+  const moreView = $('#view-more');
+  const goTab = name => $(`.tab[data-tab="${name}"]`).click();
+  moreView.addEventListener('click', e => {
+    const row = e.target.closest('.mrow');
+    if (row) {
+      const n = row.dataset.row;
+      if (n === 'Support') return goTab('support');
+      if (n === 'Swap Stations Nearby' || n === 'Service Centres Nearby') return goTab('find');
+      return say(n === 'Log out' ? 'Log out asks to confirm here (next round)' : `${n} opens here (next round)`);
+    }
+    if (e.target.closest('#more-profile, #more-avatar')) return say('Profile opens here (next round)');
+    const show = e.target.closest('.mbike-show');
+    if (show) {
+      const card = show.closest('.mbike');
+      const sel = moreView.querySelector('.mbike.is-selected');
+      const badge = sel.querySelector('.mbike-sel');
+      sel.classList.remove('is-selected');
+      show.classList.remove('is-pressed');
+      badge.replaceWith(show);
+      card.querySelector('.mbike-foot').appendChild(badge);
+      card.classList.add('is-selected');
+      say(`${card.dataset.plate} now shows on Home`);
+    }
+  });
+  const mTrack = $('#mbike-track'), mDots = $$('#mbike-dots span');
+  mTrack.addEventListener('scroll', () => {
+    const i = Math.min(Math.round(mTrack.scrollLeft / 292), mDots.length - 1);
+    mDots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+  }, { passive: true });
 
   // Scrolled=true while scrolling down past the hero; expands on scroll up or near the top.
   let lastY = 0;

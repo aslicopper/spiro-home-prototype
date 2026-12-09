@@ -633,3 +633,45 @@ html, body { overflow: hidden; }
 .sk-r { right: 9px; }
 .sk-mid { left: 101px; top: 10px; width: 100px; height: 90px; border-radius: 50px 50px 12px 12px; }
 .sk-line { left: 0; right: 0; top: 130px; height: 14px; }
+
+/* ---------- More tab (section More 7610:67091; More/Row 7610:18044, More/Bike card 7610:18068) ---------- */
+.label-14 { font: 600 14px/15.4px "DM Sans", sans-serif; text-transform: uppercase; }
+.view-more { overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; scrollbar-width: none; }
+.view-more::-webkit-scrollbar { display: none; }
+.more-head { display: flex; align-items: center; gap: 12px; padding: calc(var(--sat) + 8px) 20px 8px; }
+.more-hi { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; color: var(--spiro-fg-default); }
+.more-hello { color: var(--spiro-fg-muted); }
+.more-avatar { width: 44px; height: 44px; border-radius: 22px; background: var(--spiro-bg-default); color: var(--spiro-fg-contrast); display: grid; place-items: center; flex: none; }
+.more-body { display: flex; flex-direction: column; gap: 24px; padding: 20px 20px calc(124px + var(--sab)); }
+.more-group { display: flex; flex-direction: column; gap: 12px; }
+.more-account { gap: 10px; }
+.more-label { padding-left: 4px; color: var(--spiro-fg-muted); }
+.mbike-track { display: flex; gap: 12px; margin-right: -20px; padding-right: 20px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: none; }
+.mbike-track::-webkit-scrollbar { display: none; }
+.mbike { flex: none; width: 280px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 14px; padding: 12px 12px 16px; border-radius: 16px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); }
+.mbike-track.is-single .mbike { width: 335px; }
+.mbike-img { position: relative; height: 156px; border-radius: 12px; overflow: hidden; background: var(--spiro-bg-canvas); }
+.mbike-img img { position: absolute; left: calc(50% - 98px); top: -22px; }
+.mbike-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
+.mbike-foot > div { display: flex; flex-direction: column; gap: 2px; color: var(--spiro-fg-default); }
+.mbike-model { color: var(--spiro-fg-muted); }
+.mbike-sel { padding: 3px 8px; border-radius: 999px; background: var(--spiro-accent-subtle); color: var(--spiro-accent-default); }
+.mbike-show { height: 40px; padding: 0 20px; border-radius: 999px; background: var(--spiro-bg-canvas); border: 1px solid var(--spiro-border-strong); color: var(--spiro-fg-default); white-space: nowrap; }
+.mbike-dots { display: flex; justify-content: center; gap: 6px; }
+.mbike-dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--spiro-border-default); transition: width .4s var(--ease-soft), background-color .4s var(--ease-soft); }
+.mbike-dots span.is-on { width: 16px; background: var(--spiro-fg-default); }
+.mbike-track.is-single + .mbike-dots { display: none; }
+.mcard { border-radius: 16px; overflow: hidden; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); }
+.mrow { position: relative; width: 100%; height: 60px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; color: var(--spiro-fg-default); }
+.mrow + .mrow::before { content: ""; position: absolute; left: 60px; right: 0; top: 0; height: 1px; background: var(--spiro-border-default); }
+.mrow-ico { width: 32px; height: 32px; border-radius: 16px; background: var(--spiro-bg-subtle); display: grid; place-items: center; flex: none; }
+.mrow-label { flex: 1; min-width: 0; }
+.mrow-val { color: var(--spiro-fg-muted); }
+.mrow-chev { width: 18px; height: 18px; flex: none; background: var(--spiro-fg-subtle); -webkit-mask: url(assets/more/chevron.svg) center / 18px 18px no-repeat; mask: url(assets/more/chevron.svg) center / 18px 18px no-repeat; }
+.mrow.is-danger .mrow-ico { background: var(--spiro-danger-bg); }
+.mrow.is-danger .mrow-label { color: var(--spiro-danger-fg); }
+.mrow.is-danger .mrow-chev { background: var(--spiro-danger-default); }
+/* Soft press: rows fill bg/subtle in place, buttons scale */
+.mrow, .mbike-show, .more-avatar, .more-hi { transition: transform .45s var(--ease-soft), background-color .4s var(--ease-soft); }
+.mrow.is-pressed { transform: none; background: var(--spiro-bg-subtle); }
+.mbike-show.is-pressed { background: var(--spiro-bg-subtle); }
