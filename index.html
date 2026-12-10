@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="assets/app-icon.png">
 <meta name="robots" content="noindex, nofollow">
 <title>Spiro Home Prototype</title>
-<link rel="stylesheet" href="tokens.css?v=h21">
-<link rel="stylesheet" href="styles.css?v=h21">
+<link rel="stylesheet" href="tokens.css?v=h22">
+<link rel="stylesheet" href="styles.css?v=h22">
 </head>
 <body>
 <!-- Prototype of Figma "Spiro - Consumer App 2.0" › Homepage Rewamp › Tabs section (6911:27462): H1 Home, M1 Find us (6920:16445), U1 Support (6911:27781).
@@ -31,6 +31,7 @@
            (538 on service screens); taller states grow upwards. Hero/Bike visual sits 231 above the top. -->
       <div class="platform" id="platform">
         <img class="bike" id="bike" src="assets/bike.png" alt="Your Ekon 450m">
+        <button class="bike-hit" id="bike-hit" aria-label="Bike details"></button>
         <!-- Loading: Generic Idle bike Lottie in the bike slot, shimmer blocks over the stats -->
         <div class="bike-loading" id="bike-loading" aria-hidden="true"></div>
         <div class="platform-unit">
@@ -387,11 +388,34 @@
       </div>
     </div>
   </section>
+  <!-- Bike details: placeholder from Main "Vehicle Details" 3:24052 (D1 7688:42229). Opens from the hero bike and the bike footer. -->
+  <section class="bd" id="bike-details" aria-hidden="true">
+    <header class="bd-head">
+      <button class="chat-back bd-back" id="bd-back" aria-label="Back"><img src="assets/arrow-left.svg" width="20" height="20" alt=""></button>
+      <p class="heading-16 bd-title">Ekon 450m • KMGL413G</p>
+    </header>
+    <div class="bd-scroll">
+      <div class="bd-hero"><img class="bd-bike" src="assets/bike.png" alt="Ekon 450m"></div>
+      <div class="bd-card bd-stats">
+        <div class="bd-col"><img src="assets/hero-state-parked.svg" alt=""><p class="heading-18">Parked</p></div>
+        <div class="bd-gauge"><svg class="bd-ring" width="124" height="124" viewBox="0 0 124 124" aria-hidden="true">
+          <circle cx="62" cy="62" r="52" transform="rotate(157.5 62 62)" stroke-dasharray="204.2 326.7" class="bd-track"/>
+          <circle cx="62" cy="62" r="52" transform="rotate(157.5 62 62)" stroke-dasharray="159.3 326.7" class="bd-fill"/></svg><p class="bd-km display-44">76</p><p class="body-14 bd-left">km left</p></div>
+        <div class="bd-col"><img src="assets/hero-batt-41.svg" alt=""><p class="heading-18">78%</p></div>
+        <p class="body-12 bd-upd">Last updated: 5 min ago</p>
+      </div>
+      <div class="bd-pair">
+        <div class="bd-card bd-mini"><p class="body-16">Next service at</p><p class="heading-18">6,000 km</p><p class="body-14 bd-muted">Last serviced on:<br>12 Jan 24</p></div>
+        <div class="bd-card bd-mini"><p class="body-16">Overall condition</p><p class="heading-18 bd-good">Good</p><p class="body-14 bd-muted">Last diagnosis:<br>5 min ago</p></div>
+      </div>
+      <div class="bd-card bd-specs"><div class="bd-spec"><span class="body-16">Registration No</span><span class="body-16 bd-val">KMGL413G</span></div><div class="bd-spec"><span class="body-16">Model</span><span class="body-16 bd-val">Ekon 450m</span></div><div class="bd-spec"><span class="body-16">Odometer</span><span class="body-16 bd-val">5427km</span></div><div class="bd-spec"><span class="body-16">Battery Health</span><span class="body-16 bd-val">Good</span></div><div class="bd-spec"><span class="body-16">Chassis No</span><span class="body-16 bd-val">1234567890</span></div><div class="bd-spec"><span class="body-16">Battery No</span><span class="body-16 bd-val">123456789098765</span></div></div>
+    </div>
+  </section>
   <div class="toast body-14" id="toast" role="status"></div>
   <!-- App opening: splash Lottie over Home (its last frames cut a hole that reveals Home loading) -->
   <div class="launch is-on" id="launch" aria-hidden="true"><div class="launch-anim" id="launch-anim"></div><div class="launch-doors"><span class="door door-l"></span><span class="door door-r"></span></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
-<script src="app.js?v=h21"></script>
+<script src="app.js?v=h22"></script>
 </body>
 </html>

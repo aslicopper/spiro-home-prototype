@@ -552,11 +552,11 @@ html, body { overflow: hidden; }
 
 /* ---------- Hero/Platform (7499:25576), finalised 2026-12-09 ---------- */
 /* Panel bottom sits at Figma y 473 (513 on service screens, 21 above the content): 16 above the hero's bottom. Taller states grow upwards. */
-.hero.is-tall { height: calc(var(--sat) + 490px); }
+.hero.is-tall { height: calc(var(--sat) + 528px); } /* SV with the bike footer (2026-12-10): panel 303–551, content 572 */
 /* With the toast (Bike connection C1–C3, 2026-12-10): platform top stays at 273, content 24 below the toast (528; 418 hard offline) */
 .hero.has-toast { height: calc(var(--sat) + 484px); }
 .hero.is-hard.has-toast { height: calc(var(--sat) + 374px); }
-.hero.is-tall.has-toast { height: calc(var(--sat) + 524px); }
+.hero.is-tall.has-toast { height: calc(var(--sat) + 562px); }
 .platform { left: 21px; bottom: 16px; width: 334px; isolation: isolate; }
 /* SV screens: steps 25 tall (2026-12-10), panel 303–513, content stays at 534 */
 .hero.is-tall .platform { bottom: 21px; }
@@ -803,3 +803,38 @@ html, body { overflow: hidden; }
 .ctopic.is-on .cradio { border: 6px solid var(--spiro-fg-default); }
 .ccontinue { height: 52px; border-radius: var(--spiro-radius-pill); background: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); transition: opacity .3s var(--ease-soft); }
 .ccontinue[disabled] { opacity: .4; }
+
+/* ---------- Bike details placeholder (2026-12-10): Main Vehicle Details 3:24052 / D1 7688:42229 ---------- */
+.platform > .bike-hit { position: absolute; z-index: 4; left: 40px; top: -190px; width: 255px; height: 180px; border-radius: var(--spiro-radius-24); }
+.platform > .bike { transition: transform .45s var(--ease-soft); }
+.platform > .bike.is-pressed { transform: scale(.98); transition-duration: .15s; }
+.hfoot-row { cursor: pointer; transition: transform .45s var(--ease-soft); }
+.bd { position: absolute; z-index: 7; inset: 0; overflow: hidden; background: var(--spiro-bg-canvas);
+  transform: translateX(100%); visibility: hidden; transition: transform .5s var(--ease-soft), visibility 0s .5s; }
+.bd.is-on { transform: none; visibility: visible; transition: transform .5s var(--ease-soft), visibility 0s; }
+.bd-head { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(var(--sat) + 64px); padding: var(--sat) 16px 0; display: flex; align-items: center; }
+.bd-title { position: absolute; left: 0; right: 0; text-align: center; color: var(--spiro-fg-subtle); pointer-events: none; }
+.bd-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; padding: calc(var(--sat) + 64px) 16px calc(var(--sab) + 24px); display: flex; flex-direction: column; gap: 12px; }
+.bd-scroll::-webkit-scrollbar { display: none; }
+.bd-scroll > * { flex: none; }
+.bd-hero { height: 210px; position: relative; z-index: 1; pointer-events: none; }
+.bd-bike { position: absolute; left: 50%; top: -30px; width: 250px; height: 250px; margin-left: -125px; object-fit: contain; z-index: 1; }
+.bd-card { background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); border-radius: var(--spiro-radius-16); }
+.bd-stats { margin-top: -70px; position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 70px 16px 16px; row-gap: 12px; border-radius: 80px 80px var(--spiro-radius-16) var(--spiro-radius-16); }
+.bd-col { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--spiro-fg-default); }
+.bd-col img { height: 22px; }
+.bd-gauge { position: relative; width: 124px; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.bd-ring { position: absolute; left: 0; top: 0; }
+.bd-ring circle { fill: none; stroke-width: 8; stroke-linecap: round; }
+.bd-track { stroke: var(--spiro-success-subtle); }
+.bd-fill { stroke: var(--spiro-success-default); }
+.bd-km { color: var(--spiro-fg-default); margin-top: 8px; }
+.bd-left { color: var(--spiro-fg-muted); }
+.bd-upd { grid-column: 1 / -1; text-align: center; color: var(--spiro-fg-muted); }
+.bd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bd-mini { padding: 16px 14px; display: flex; flex-direction: column; gap: 6px; color: var(--spiro-fg-default); }
+.bd-muted { color: var(--spiro-fg-muted); }
+.bd-good { color: var(--spiro-success-default); }
+.bd-specs { padding: 6px 14px; }
+.bd-spec { display: flex; justify-content: space-between; padding: 9px 0; color: var(--spiro-fg-muted); }
+.bd-val { color: var(--spiro-fg-default); }

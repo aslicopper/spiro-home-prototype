@@ -23,15 +23,15 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .hfoot-link, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar';
+  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot-row, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
     const el = e.target.closest(PRESSABLE);
     if (!el) return;
     release();
-    pressed = el;
-    el.classList.add('is-pressed');
+    pressed = el.matches('.bike-hit') ? $('#bike') : el; // the bike scales, not its hit area
+    pressed.classList.add('is-pressed');
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, release));
   document.addEventListener('scroll', release, { capture: true, passive: true });
@@ -155,9 +155,16 @@
        <div class="sv-labels">${STEPS.map((l, k) => `<span class="${k === s.cur ? 'is-cur' : ''}">${l}</span>`).join('')}</div></div>`)
     + `<button class="sv-cta button-16${s.dark ? ' is-dark' : ''}">${s.cta}</button></div>`;
   $('#front-panel').addEventListener('click', e => {
-    const b = e.target.closest('.sv-cta, .hfoot-link');
-    if (b) say(`${b.textContent.replace(' →', '')} opens here (next round)`);
+    if (e.target.closest('.hfoot-row')) return openBike();
+    const b = e.target.closest('.sv-cta');
+    if (b) say(`${b.textContent} opens here (next round)`);
   });
+
+  // ---- Bike details placeholder: the hero bike and the bike footer open it, in every state ----
+  const bd = $('#bike-details');
+  const openBike = () => { bd.querySelector('.bd-scroll').scrollTop = 0; bd.classList.add('is-on'); bd.setAttribute('aria-hidden', 'false'); };
+  $('#bd-back').addEventListener('click', () => { bd.classList.remove('is-on'); bd.setAttribute('aria-hidden', 'true'); });
+  $('#bike-hit').addEventListener('click', openBike);
   // Back online (C3 7649:73459): stats return at once, the toast turns green, then tucks behind the panel.
   let tuckTimer;
   function backOnline() {
@@ -185,7 +192,7 @@
     const bike = BIKES[settings.vehicle] || BIKES.running; // service screens show the Running render, as in Figma
     const offline = settings.connection !== 'online';
     const hard = settings.connection === 'hard';
-    $('#front-panel').innerHTML = service ? serviceHTML(service) : (hard ? '' : statsHTML(bike)) + footerHTML;
+    $('#front-panel').innerHTML = service ? serviceHTML(service) + footerHTML : (hard ? '' : statsHTML(bike)) + footerHTML;
     $('.hero').classList.toggle('is-tall', !!service);
     clearTimeout(tuckTimer);
     $('.hero').classList.remove('is-tucking');
