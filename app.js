@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .hfoot-link, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi';
+  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .hfoot-link, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -720,8 +720,190 @@
   };
   $('#nearby-all').addEventListener('click', e => { e.preventDefault(); openFindUs($('#chips .chip.is-selected').dataset.cat); });
 
-  // ---- Support: topics start a chat (not built yet) ----
-  $$('.topic').forEach(t => t.addEventListener('click', () => say(`${t.textContent.trim()} chat opens here (next round)`)));
+  {
+  // ---- Support chat, J flow: Support › Bike issue. Scripted; only the flow's own replies move it on. ----
+  const chat = $('#chat'), clist = $('#chat-list');
+  let chatRun = 0;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const clock = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  const toEnd = () => clist.scrollTo({ top: clist.scrollHeight, behavior: 'smooth' });
+  const live = run => run === chatRun; // false once Back leaves the chat
+  const AV = '<span class="cav"><img src="assets/spiro-symbol.svg" alt=""></span>';
+  function addMsg(bot, html) {
+    const m = document.createElement('div');
+    m.className = `cmsg ${bot ? 'is-bot' : 'is-rider'}`;
+    m.innerHTML = `${bot ? AV : ''}<div class="ccol">${html}<span class="ctime body-12">${clock()}</span></div>`;
+    clist.append(m);
+    toEnd();
+    return m;
+  }
+  const bub = t => `<div class="cbub body-14">${t}</div>`;
+  const ticket = t => `<div class="ctk${t.more ? ' is-wide' : ''}"><span class="ctk-banner"></span><div class="ctk-body"><div>
+      <span class="ctk-badge"><img src="assets/chat/${t.service ? 'wrench' : 'receipt'}.svg" width="21" height="21" alt=""></span>
+      <div class="ctk-text"><div class="ctk-row"><span class="heading-14">${t.title}</span>${t.more ? '<span class="ctk-more body-12">+1 more</span>' : ''}</div>
+        <span class="ctk-sub body-12">${t.service ? 'Service' : 'Support'} ticket · ${t.id}</span>
+        <span class="ctk-detail body-12"><img src="assets/chat/${t.service ? 'pin-14' : 'check-14'}.svg" width="14" height="14" alt="">${t.service ? 'Stima Plaza Service Centre' : 'No visit needed'}</span></div></div>
+      <button class="ctk-btn button-14">View details</button></div></div>`;
+  const SVC = { service: true, title: 'Less range than expected', id: 'TKT-893047216' };
+  const SUP = { service: false, title: 'Recharge not credited', id: 'TKT-893047231' };
+  const ctrack = cards => `<div class="ctrack">${cards.map(ticket).join('')}</div>`;
+  async function bot(run, html) {
+    const m = addMsg(true, '<div class="cbub ctyping"><i></i><i></i><i></i></div>');
+    m.querySelector('.ctime').hidden = true;
+    await wait(600);
+    if (!live(run)) return null;
+    m.remove();
+    return addMsg(true, html);
+  }
+  function rider(text) { addMsg(false, bub(text)); }
+  // Quick replies: pills under the last bot message. Only `go` answers; the rest are inert.
+  function replies(run, list, go) {
+    const box = document.createElement('div');
+    box.className = 'creplies';
+    box.innerHTML = list.map(l => `<button class="creply body-14${l === go ? ' is-go' : ''}">${l}</button>`).join('');
+    clist.append(box);
+    toEnd();
+    return new Promise(res => box.addEventListener('click', e => {
+      const b = e.target.closest('.creply.is-go');
+      if (!b || !live(run)) return;
+      box.classList.add('is-leaving');
+      setTimeout(() => { box.remove(); rider(b.textContent); res(b.textContent); }, 220);
+    }));
+  }
+  const dropReplies = () => $$('.creplies', clist).forEach(b => b.remove());
+  // Sheets
+  function openSheet(id) {
+    $$('.csheet', chat).forEach(s => s.classList.toggle('is-on', s.id === id));
+    chat.classList.toggle('has-sheet', !!id);
+  }
+  const tapOnce = (el, sel) => new Promise(res => el.addEventListener('click', function h(e) {
+    const t = e.target.closest(sel);
+    if (!t) return;
+    e.preventDefault();
+    el.removeEventListener('click', h);
+    res(t);
+  }));
+  async function runChat() {
+    const run = ++chatRun;
+    const step = async html => { const m = await bot(run, html); if (!m) throw 0; return m; };
+    const ask = async (list, go) => { const r = await replies(run, list, go); await wait(250); if (!live(run)) throw 0; return r; };
+    try {
+      await wait(450);
+      await step(bub("Hi Fredrick, sorry you're having trouble with your bike KMGL 413G.") + bub("What's happening?"));
+      await ask(['Bike not starting', 'Bike stops while riding', 'Less range than expected', 'Error on dashboard', 'Brakes not working properly', 'Unusual noise from bike', "Tyre puncture or bike can't move", 'Something else'], 'Less range than expected');
+      await step(bub('Does it happen with every battery, or just one?'));
+      await ask(['Every battery', 'Just one', 'Not sure'], 'Every battery');
+      await step(bub('When did it start?'));
+      await ask(['Today', 'This week', 'Longer ago', 'Not sure'], 'This week');
+      const m4 = await step(`<div class="cbub body-14">KMGL 413G needs a technician to check the range. Let's book a service at a centre near you.<button class="cbub-go button-14" id="choose-sc">Choose service centre</button></div>`);
+      replies(run, ['Not now'], null);
+      await tapOnce(m4, '#choose-sc');
+      if (!live(run)) throw 0;
+      openSheet('csheet-centres');
+      await tapOnce($('#csheet-centres'), '.ccentre.is-active');
+      openSheet('csheet-centre');
+      await tapOnce($('#csheet-centre'), '#choose-centre');
+      if (!live(run)) throw 0;
+      openSheet(null);
+      $('#choose-sc').disabled = true;
+      dropReplies();
+      await wait(350);
+      rider('Stima Plaza Service Centre');
+      await wait(250);
+      await step(bub("Booked at Stima Plaza Service Centre. Here's your service ticket.") + ticket(SVC) + bub('Do you want to add anything else?'));
+      await ask(['Add another issue', "No, that's all"], 'Add another issue');
+      await step(bub('OK, what would you like to add?'));
+      await ask(['Choose from topics', "I'll describe", "No, that's all"], 'Choose from topics');
+      $$('.ctopic', chat).forEach(t => t.classList.remove('is-on'));
+      $('#ctopic-go').disabled = true;
+      openSheet('csheet-topics');
+      await tapOnce($('#csheet-topics'), '#ctopic-go:not([disabled])');
+      if (!live(run)) throw 0;
+      openSheet(null);
+      await wait(350);
+      rider('Wallet');
+      await wait(250);
+      await step(bub('What went wrong?'));
+      await ask(['Money deducted, wallet not updated', 'Recharge not credited', 'Payment failed, amount deducted', 'Transaction status not updated', 'Something else'], 'Recharge not credited');
+      await step(bub('When did you recharge?'));
+      await ask(['Today', 'Yesterday', 'Earlier'], 'Yesterday');
+      await step(bub("I've created a support ticket. No visit needed, we'll update you on it.") + ctrack([SUP, SVC]) + bub('Do you want to add anything else?'));
+      await ask(['Add another issue', "No, that's all"], 'Add another issue');
+      await step(bub('OK, what would you like to add?'));
+      await ask(['Choose from topics', "I'll describe", "No, that's all"], "I'll describe");
+      await step(bub("OK, tell me what's wrong."));
+      const field = $('#chat-field'), send = $('#chat-send');
+      chat.classList.add('has-composer');
+      toEnd();
+      await tapOnce($('#chat-composer'), '#chat-field');
+      const TEXT = 'My seat lock is jammed and the key gets stuck';
+      field.textContent = '';
+      field.classList.add('is-typed');
+      for (let i = 1; i <= TEXT.length; i++) { if (!live(run)) throw 0; field.textContent = TEXT.slice(0, i); await wait(28); }
+      send.classList.add('is-ready');
+      await tapOnce($('#chat-composer'), '#chat-send.is-ready');
+      if (!live(run)) throw 0;
+      chat.classList.remove('has-composer');
+      rider(TEXT);
+      await wait(250);
+      await step(bub('Is this a problem with the bike itself?'));
+      await ask(['Yes', 'No'], 'Yes');
+      await step(bub('Added. Same visit, at Stima Plaza Service Centre.') + ctrack([{ ...SVC, more: true }, SUP]) + bub('Do you want to add anything else?'));
+      await ask(['Add another issue', "No, that's all"], "No, that's all");
+      await step(bub('All set. Take KMGL 413G to Stima Plaza Service Centre for the range and the seat lock.') + bub("No visit needed for your recharge. We'll update you on it.") + bub('Thanks for contacting Spiro Support. Ride safe.'));
+      await wait(500);
+      if (!live(run)) throw 0;
+      const note = document.createElement('p');
+      note.className = 'cnote body-14';
+      note.textContent = 'This conversation is marked as closed';
+      clist.append(note);
+      chat.classList.add('is-closed');
+      setTimeout(toEnd, 60);
+    } catch (e) { if (e !== 0) throw e; }
+  }
+  function resetChat() {
+    clist.innerHTML = '';
+    chat.classList.remove('is-closed', 'has-composer', 'has-sheet');
+    $$('.csheet', chat).forEach(s => s.classList.remove('is-on'));
+    $$('.cstar', chat).forEach(s => s.classList.remove('is-on'));
+    const f = $('#chat-field');
+    f.textContent = "Tell us what's wrong";
+    f.classList.remove('is-typed');
+    $('#chat-send').classList.remove('is-ready');
+  }
+  function openChat() {
+    resetChat();
+    chat.classList.add('is-on');
+    chat.setAttribute('aria-hidden', 'false');
+    runChat();
+  }
+  $('#chat-back').addEventListener('click', () => {
+    chatRun++;
+    chat.classList.remove('is-on');
+    chat.setAttribute('aria-hidden', 'true');
+    setTimeout(resetChat, 500);
+  });
+  // Topic sheet: Wallet is the flow's choice; the other rows are inert
+  $('#csheet-topics').addEventListener('click', e => {
+    const t = e.target.closest('.ctopic.is-active');
+    if (!t) return;
+    t.classList.add('is-on');
+    $('#ctopic-go').disabled = false;
+  });
+  $('#cmap-back').addEventListener('click', () => openSheet('csheet-centres'));
+  // Rating: one rating, tapped stars fill warning/default
+  $('#chat-stars').addEventListener('click', e => {
+    const s = e.target.closest('.cstar');
+    if (!s || $('.cstar.is-on', chat)) return;
+    const n = +s.dataset.star;
+    $$('.cstar', chat).forEach((x, k) => x.classList.toggle('is-on', k < n));
+  });
+  // ---- Support: topics start a chat; Bike issue runs the J flow ----
+  $$('.topic').forEach(t => t.addEventListener('click', () => {
+    if (t.textContent.trim() === 'Bike issue') openChat();
+    else say(`${t.textContent.trim()} chat opens here (next round)`);
+  }));
+  }
   $('.tickets-chip').addEventListener('click', () => say('All tickets opens here (next round)'));
 
   // ---- Prototype settings (debug menu), opened from the Spiro logo on Home ----
