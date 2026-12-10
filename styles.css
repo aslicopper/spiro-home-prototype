@@ -553,10 +553,12 @@ html, body { overflow: hidden; }
 /* ---------- Hero/Platform (7499:25576), finalised 2026-12-09 ---------- */
 /* Panel bottom sits at Figma y 473 (518 on service screens): 16 above the hero's bottom. Taller states grow upwards. */
 .hero.is-tall { height: calc(var(--sat) + 490px); }
-.hero.has-toast { height: calc(var(--sat) + 476px); }
-.hero.is-tall.has-toast { height: calc(var(--sat) + 521px); }
+/* With the toast (Bike connection C1–C3, 2026-12-10): platform top stays at 273, content 24 below the toast (528; 418 hard offline) */
+.hero.has-toast { height: calc(var(--sat) + 484px); }
+.hero.is-hard.has-toast { height: calc(var(--sat) + 374px); }
+.hero.is-tall.has-toast { height: calc(var(--sat) + 529px); }
 .platform { left: 21px; bottom: 16px; width: 334px; isolation: isolate; }
-.hero.has-toast .platform { bottom: 47px; } /* the toast hangs 31 below the panel; content moves down with it */
+.hero.has-toast .platform { bottom: 24px; } /* the toast hangs 31 below the panel; content sits 24 below it */
 .platform-unit { position: relative; z-index: 2; display: flex; flex-direction: column; }
 .platform-top { display: block; width: 334px; height: 36px; margin-bottom: -1px; overflow: visible; }
 .front-panel { position: relative; display: flex; flex-direction: column; padding: 0 calc(var(--spiro-space-4) - 1px) calc(var(--spiro-space-4) - 1px); /* Figma strokes take no space */ background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); border-top: 0; border-radius: 0 0 var(--spiro-radius-24) var(--spiro-radius-24); }
@@ -621,6 +623,14 @@ html, body { overflow: hidden; }
 .hero-toast { position: relative; z-index: 1; margin-top: -19px; padding: 24px 10px 6px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--spiro-bg-subtle); border: 1px solid var(--spiro-border-blend-20); border-radius: 0 0 var(--spiro-radius-24) var(--spiro-radius-24); color: var(--spiro-fg-subtle); }
 .hero-toast[hidden] { display: none; }
 .hero-toast-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--spiro-fg-subtle); }
+/* Hero/Toast Tone=Success (7516:26590): Back online */
+.hero-toast.is-success { background: var(--spiro-success-bg); border-color: var(--spiro-success-border); color: var(--spiro-success-fg); }
+.hero-toast.is-success .hero-toast-dot { background: var(--spiro-success-default); }
+/* Back online: after 2 s the toast slides 31 up behind the panel while the content moves up, one soft ease-out, no fade */
+.hero.is-tucking { transition: height .35s cubic-bezier(.22, 1, .36, 1); }
+.hero.is-tucking .platform { transition: bottom .35s cubic-bezier(.22, 1, .36, 1); }
+.hero.is-tucking .hero-toast { transition: transform .35s cubic-bezier(.22, 1, .36, 1), margin-bottom .35s cubic-bezier(.22, 1, .36, 1); }
+.hero-toast.is-tucked { transform: translateY(-31px); margin-bottom: -31px; }
 
 /* Loading: shimmer over the stats row; the Generic Idle bike plays in the bike slot */
 .vc-skel, .bike-loading { display: none; pointer-events: none; }

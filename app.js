@@ -158,6 +158,28 @@
     const b = e.target.closest('.sv-cta, .hfoot-link');
     if (b) say(`${b.textContent.replace(' →', '')} opens here (next round)`);
   });
+  // Back online (C3 7649:73459): stats return at once, the toast turns green, then tucks behind the panel.
+  let tuckTimer;
+  function backOnline() {
+    const hero = $('.hero'), t = $('#hero-toast');
+    settings.connection = 'online';
+    save();
+    renderVehicle();
+    hero.classList.add('has-toast');
+    t.hidden = false;
+    t.classList.add('is-success');
+    $('#hero-toast-text').textContent = 'Back online';
+    tuckTimer = setTimeout(() => {
+      hero.classList.add('is-tucking');
+      t.classList.add('is-tucked');
+      hero.classList.remove('has-toast');
+      tuckTimer = setTimeout(() => {
+        t.hidden = true;
+        t.classList.remove('is-success', 'is-tucked');
+        hero.classList.remove('is-tucking');
+      }, 400);
+    }, 2000);
+  }
   function renderVehicle() {
     const service = SERVICE[settings.vehicle];
     const bike = BIKES[settings.vehicle] || BIKES.running; // service screens show the Running render, as in Figma
@@ -165,8 +187,13 @@
     const hard = settings.connection === 'hard';
     $('#front-panel').innerHTML = service ? serviceHTML(service) : (hard ? '' : statsHTML(bike)) + footerHTML;
     $('.hero').classList.toggle('is-tall', !!service);
+    clearTimeout(tuckTimer);
+    $('.hero').classList.remove('is-tucking');
+    $('.hero').classList.toggle('is-hard', hard && !service);
     $('.hero').classList.toggle('has-toast', offline);
     $('#hero-toast').hidden = !offline;
+    $('#hero-toast').classList.remove('is-success', 'is-tucked');
+    $('#hero-toast-text').textContent = 'Offline · Since 2 hours';
     const img = $('#bike');
     img.src = bike.img;
     img.classList.toggle('is-scaled', !!bike.scaled);
@@ -707,7 +734,8 @@
       ['booked', 'Service booked', 'SV1 · take it to the centre'], ['otp', 'Service booked · OTP', 'SV2 · share the code at the centre'],
       ['estimate', 'Estimate ready', 'SV3 · approve in the hero'], ['servicing', 'Being serviced', 'SV4 · ready today by 5:00 pm'],
       ['pickup', 'Ready for pickup', 'SV5 · directions in the hero']] },
-    { title: 'Bike connection', type: 'seg', key: 'connection', note: 'Offline adds the toast under the hero', options: [['online', 'Online'], ['soft', 'Offline'], ['hard', 'Hard offline']] },
+    { title: 'Bike connection', type: 'seg', key: 'connection', note: 'Offline adds the toast. Offline to Online plays Back online', options: [['online', 'Online'], ['soft', 'Offline'], ['hard', 'Hard offline']] },
+    { title: 'Replay', type: 'action', items: [['backonline', 'Bike comes back online', 'Offline toast, then the green Back online toast tucks in']] },
     { title: 'For you offers', type: 'seg', key: 'offers', note: 'One offer shows the hero card', options: [['1', '1 · hero'], ['2', '2'], ['3', '3']] },
     { title: 'Needs attention', type: 'toggles', key: 'attention', note: 'Hidden when all are off',
       items: ATTENTION.map(a => [a.key, a.title, a.detail]) },
@@ -729,6 +757,10 @@
           `<button class="dbg-row dbg-radio" role="radio" aria-checked="${settings[g.key] === v}" data-key="${g.key}" data-val="${v}">
             <span class="dbg-row-text"><span class="heading-14">${l}</span><span class="body-14">${d}</span></span><span class="dbg-check"></span></button>`).join('')}</div></div>`;
       }
+      if (g.type === 'action') {
+        return `<div class="dbg-group">${head}<div class="dbg-list">${g.items.map(([k, l, d]) =>
+          `<button class="dbg-row" data-action="${k}"><span class="dbg-row-text"><span class="heading-14">${l}</span><span class="body-14">${d}</span></span></button>`).join('')}</div></div>`;
+      }
       if (g.type === 'seg') {
         return `<div class="dbg-group">${head}<div class="dbg-seg">${g.options.map(([v, l]) =>
           `<button class="heading-14${settings[g.key] === v ? ' is-on' : ''}" data-key="${g.key}" data-val="${v}">${l}</button>`).join('')}</div></div>`;
@@ -739,6 +771,8 @@
     }).join('');
   }
   dbgBody.addEventListener('click', e => {
+    const act = e.target.closest('[data-action]');
+    if (act) { replayBackOnline(); return; }
     const seg = e.target.closest('.dbg-seg button, .dbg-radio');
     const row = e.target.closest('.dbg-row');
     if (seg) { draft[seg.dataset.key] = seg.dataset.val; }
@@ -747,7 +781,27 @@
     renderDebug();
   });
   $('#dbg-reset').addEventListener('click', () => { draft = clone(DEFAULTS); renderDebug(); });
-  $('#dbg-apply').addEventListener('click', () => { settings = clone(draft); save(); closeDebug(); setTimeout(launch, 250); });
+  // Back to Home at the top, so the hero is in view
+  function toHomeTop() {
+    if (current !== 'home') $('.tab[data-tab="home"]').click();
+    screen.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function replayBackOnline() {
+    closeDebug();
+    toHomeTop();
+    settings.connection = 'soft';
+    renderVehicle();
+    clearTimeout(tuckTimer);
+    tuckTimer = setTimeout(backOnline, 1200);
+  }
+  $('#dbg-apply').addEventListener('click', () => {
+    // Offline or Hard offline to Online, with nothing else changed: play Back online on Home instead of reopening the app
+    const reconnect = settings.connection !== 'online' && draft.connection === 'online'
+      && JSON.stringify({ ...draft, connection: 0 }) === JSON.stringify({ ...settings, connection: 0 });
+    closeDebug();
+    if (reconnect) { toHomeTop(); tuckTimer = setTimeout(backOnline, 450); return; }
+    settings = clone(draft); save(); setTimeout(launch, 250);
+  });
   const openDebug = () => { draft = clone(settings); renderDebug(); dbg.classList.add('is-on'); dbg.setAttribute('aria-hidden', 'false'); };
   const closeDebug = () => { dbg.classList.remove('is-on'); dbg.setAttribute('aria-hidden', 'true'); };
   $('#avatar').addEventListener('click', openDebug);
