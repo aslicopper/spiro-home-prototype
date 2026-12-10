@@ -137,6 +137,7 @@
         <div class="hcol hcol-r"><span class="hico"><img class="bt" src="assets/${k.batt}" alt=""></span><p class="heading-18">${v.pct}%</p></div>
       </div>`;
   };
+  const footerLoadingHTML = `<div class="hfoot is-loading" aria-hidden="true"><div class="hfoot-row"><span class="skel hfoot-sk-l"></span><span class="skel hfoot-sk-r"></span></div></div>`;
   const footerHTML = `<div class="hfoot"><div class="hfoot-row"><p class="heading-14">Ekon 450m • KMGL413G</p><button class="hfoot-link">Bike details →</button></div></div>`;
   // Service states (SV1–SV5): same words and actions as the service ticket
   const STEPS = ['Booked', 'Estimate', 'Service', 'Ready'];
@@ -187,13 +188,17 @@
       }, 400);
     }, 2000);
   }
-  // loading=true: the Loading preset (Hero/Bike visual State=Loading 7786:19555) is the hard offline preset with the ghost bike
-  function renderVehicle(loading = false) {
-    const service = loading ? null : SERVICE[settings.vehicle];
-    const bike = BIKES[settings.vehicle] || BIKES.running; // service screens show the Running render, as in Figma
-    const offline = loading || settings.connection !== 'online';
-    const hard = loading || settings.connection === 'hard';
-    $('#front-panel').innerHTML = service ? serviceHTML(service) + footerHTML : (hard ? '' : statsHTML(bike)) + footerHTML;
+  // mode 'loading': the Loading preset (Hero/Bike visual State=Loading 7786:19555): hard offline layout, no toast,
+  //   ghost bike, footer State=Loading (7806:19891). Under the ghost the Parked bike waits at opacity 0.
+  // mode 'settle': the same layout with the real footer, while the Parked bike dissolves in (then the real state follows).
+  function renderVehicle(mode) {
+    const pre = !!mode;
+    const service = pre ? null : SERVICE[settings.vehicle];
+    const bike = pre ? BIKES.parked : (BIKES[settings.vehicle] || BIKES.running); // service screens show the Running render, as in Figma
+    const offline = !pre && settings.connection !== 'online';
+    const hard = pre || settings.connection === 'hard';
+    const foot = mode === 'loading' ? footerLoadingHTML : footerHTML;
+    $('#front-panel').innerHTML = service ? serviceHTML(service) + foot : (hard ? '' : statsHTML(bike)) + foot;
     $('.hero').classList.toggle('is-tall', !!service);
     clearTimeout(tuckTimer);
     $('.hero').classList.remove('is-tucking');
@@ -1155,7 +1160,7 @@
     resetFind();
     closeAppOpen(false);
     renderHome();
-    renderVehicle(true);
+    renderVehicle('loading');
     if (idleBike) idleBike.play();
     launchEl.classList.remove('is-ready', 'is-opening', 'is-open');
     launchEl.classList.add('is-on');
@@ -1163,10 +1168,18 @@
       if (run !== launchRun) return;
       launchEl.classList.remove('is-on', 'is-opening', 'is-open', 'is-ready');
       launchTimer = setTimeout(() => {
-        renderVehicle();
+        // Ghost → Parked dissolve, 0.4 s ease-out, in the same box. Parked riders land on their real state at once;
+        // anyone else lands on Parked first, then the normal state change follows.
+        const parked = settings.vehicle === 'parked';
+        renderVehicle(parked ? undefined : 'settle');
+        homeView.classList.add('is-xfade');
         homeView.classList.remove('is-loading');
         homeView.classList.add('is-reveal');
-        if (idleBike) idleBike.pause();
+        setTimeout(() => {
+          homeView.classList.remove('is-xfade');
+          if (idleBike) idleBike.pause();
+          if (!parked && run === launchRun) renderVehicle();
+        }, 420);
         setTimeout(() => homeView.classList.remove('is-reveal'), 500);
         if (settings.appOpen !== 'none') launchTimer = setTimeout(() => { if (run === launchRun) showAppOpen(settings.appOpen); }, 650);
       }, LOADING_MS);

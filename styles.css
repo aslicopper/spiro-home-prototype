@@ -379,7 +379,7 @@ html, body { overflow: hidden; }
 }
 .view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all) > * { visibility: hidden; }
 .view-home.is-loading .section-header { width: 96px; border-radius: var(--spiro-radius-pill); } /* L1 7801:44175 */
-.view-home.is-loading :is(.pager, .bike, .strip-dock) { visibility: hidden; }
+.view-home.is-loading :is(.pager, .strip-dock) { visibility: hidden; }
 
 /* Vehicle card skeleton: two stat blocks, the gauge, the updated line */
 .vc-skel, .bike-loading { display: none; pointer-events: none; }
@@ -388,7 +388,7 @@ html, body { overflow: hidden; }
 
 /* Content fades in when loading ends */
 @keyframes reveal { from { opacity: 0; } }
-.view-home.is-reveal :is(.bike, .front-panel > *, .content > *, .strip-dock) { animation: reveal .45s var(--ease-soft) both; }
+.view-home.is-reveal :is(.front-panel > *, .content > *, .strip-dock) { animation: reveal .45s var(--ease-soft) both; }
 
 /* Settings footer: Reset to default + Apply */
 .dbg-foot { display: flex; gap: 8px; }
@@ -854,3 +854,26 @@ html, body { overflow: hidden; }
 .chat .chat-list { padding-bottom: calc(var(--sab) + 72px); }
 .is-hinted { animation: hint-ring 1.6s var(--ease-soft) infinite; }
 @keyframes hint-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--spiro-accent-default) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--spiro-accent-default) 0%, transparent); } }
+
+/* ---------- Hero Loading, revised (Ronak, 2026-12-10): Hero/Bike visual State=Loading 7786:19555, footer 7806:19891 ---------- */
+/* No toast while loading: platform 90 tall, content 16 below it (L1 content at 379) */
+.hero.is-hard:not(.has-toast) { height: calc(var(--sat) + 335px); }
+/* Ghost in the Parked framing: the 1000 frame is 420 × 420 at −66, −36 of the 306 box, so the wheels stand on the platform */
+.platform > .bike-loading { overflow: visible; }
+.bike-loading > svg { position: absolute; left: -21.57%; top: -11.76%; width: 137.25% !important; height: 137.25% !important; }
+/* Shimmer on the ghost: the content sweep, masked to the ghost's shape */
+.bike-loading::after { content: ""; position: absolute; left: -21.57%; top: -11.76%; width: 137.25%; height: 137.25%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--spiro-bg-contrast) 85%, transparent) 50%, transparent 65%);
+  background-size: 250% 100%; animation: shimmer 1.4s linear infinite;
+  -webkit-mask: url(assets/bike-ghost.png) center / 100% 100% no-repeat; mask: url(assets/bike-ghost.png) center / 100% 100% no-repeat; }
+/* Dissolve: ghost out, Parked in, 0.4 s ease-out, nothing moves */
+.platform > .bike { transition: opacity .4s ease-out, transform .45s var(--ease-soft); }
+.view-home.is-loading .platform > .bike { opacity: 0; transition: none; }
+.view-home.is-xfade .bike-loading { display: block; opacity: 0; transition: opacity .4s ease-out; }
+.view-home.is-xfade .hfoot-row > * { animation: reveal .4s ease-out both; }
+/* Footer State=Loading: two pill blocks in the row (22 tall), not tappable */
+.hfoot.is-loading { pointer-events: none; }
+.hfoot.is-loading .hfoot-row { height: 22px; }
+.hfoot-sk-l, .hfoot-sk-r { display: block; border-radius: var(--spiro-radius-pill); }
+.hfoot-sk-l { width: 144px; height: 14px; }
+.hfoot-sk-r { width: 80px; height: 10px; }
