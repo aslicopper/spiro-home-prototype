@@ -552,11 +552,12 @@ html, body { overflow: hidden; }
 
 /* ---------- Hero/Platform (7499:25576), finalised 2026-12-09 ---------- */
 /* Panel bottom sits at Figma y 473 (513 on service screens, 21 above the content): 16 above the hero's bottom. Taller states grow upwards. */
-.hero.is-tall { height: calc(var(--sat) + 528px); } /* SV with the bike footer (2026-12-10): panel 303–551, content 572 */
+.hero.is-tall { height: calc(var(--sat) + 544px); } /* SV with the bike footer (2026-12-10): CTA 16 above the divider, panel 303–567, content 588 */
+.hero.is-tall .hfoot { margin-top: 16px; }
 /* With the toast (Bike connection C1–C3, 2026-12-10): platform top stays at 273, content 24 below the toast (528; 418 hard offline) */
 .hero.has-toast { height: calc(var(--sat) + 484px); }
 .hero.is-hard.has-toast { height: calc(var(--sat) + 374px); }
-.hero.is-tall.has-toast { height: calc(var(--sat) + 562px); }
+.hero.is-tall.has-toast { height: calc(var(--sat) + 578px); }
 .platform { left: 21px; bottom: 16px; width: 334px; isolation: isolate; }
 /* SV screens: steps 25 tall (2026-12-10), panel 303–513, content stays at 534 */
 .hero.is-tall .platform { bottom: 21px; }
