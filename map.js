@@ -99,48 +99,13 @@
       if (ok) taken.push(r);
     }
   }
-  // White ring on the moving Lottie pin (Ronak, 2026-12-10). The Lottie head has no ring; the resting icon has a 2px one.
-  // This ring rides on the head every frame: it thins away as the pin rises (grow frames 58-63) and grows back as it
-  // comes down (shrink frames 157-165), so the icon that takes over at the end already matches it.
-  const ring = document.createElement('i');
-  ring.className = 'fpin-ring';
-  lottieBox.append(ring);
-  const ringRatio = { swap: 0.6617, service: 0.8208 }; // icon width / head image width, measured on grow frame 0
-  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const clamp = t => Math.min(1, Math.max(0, t));
-  function ringFrame(a) {
-    const kind = /service/.test(a.fileName) ? 'service' : 'swap', grow = /grow/.test(a.fileName);
-    const imgs = [...a.wrapper.querySelectorAll('image')].filter(im => im.getBoundingClientRect().width > 0);
-    const head = imgs[imgs.length - 1];
-    if (!head) return;
-    const hb = head.getBoundingClientRect(), bb = lottieBox.getBoundingClientRect(), k = lottieBox.offsetWidth / bb.width;
-    const f = a.firstFrame + a.currentFrame;
-    if (grow && a.currentFrame < 1) {
-      const icon = pinsEl.querySelector('.is-lottie .fpin-icon');
-      if (icon) ringRatio[kind] = icon.getBoundingClientRect().width / hb.width;
-    }
-    const d = hb.width * ringRatio[kind] * k;
-    const t = ease(grow ? 1 - clamp((f - 58) / 5) : clamp((f - 157) / 8));
-    Object.assign(ring.style, { left: `${(hb.x + hb.width / 2 - bb.x) * k - d / 2}px`, top: `${(hb.y + hb.height / 2 - bb.y) * k - d / 2}px`,
-      width: `${d}px`, height: `${d}px`, boxShadow: `inset 0 0 0 ${t * 2 * d / 24}px var(--spiro-bg-white, #fff)` }); // a shadow, not a border: borders snap to whole device px
-  }
-  const hooked = new Set();
-  function hookRing() {
-    if (!window.lottie) return;
-    lottie.getRegisteredAnimations().filter(a => /^pin-(swap|service)-(grow|shrink)$/.test(a.fileName) && !hooked.has(a)).forEach(a => {
-      hooked.add(a);
-      a.addEventListener('enterFrame', () => ringFrame(a));
-      a.addEventListener('DOMLoaded', () => ringFrame(a));
-    });
-  }
-  setTimeout(hookRing, 0); // after app.js has made the pin Lotties
+  // White ring on the moving pin: a Ring layer inside the pin Lotties (2026-12-11), so it moves and thins with the head frame for frame.
   map.on('move', () => { if (pins.length) place(); });
   map.on('moveend', () => { if (pins.length) labels(); });
   new ResizeObserver(() => { map.resize(); if (pins.length) { place(); labels(); } }).observe(box);
 
   // Station detail: keep the picked pin and its big pin together, and bring it into view above the sheet
   function focus(el) {
-    hookRing();
     picked = pins.find(p => p.el === el) || null;
     if (!picked) return;
     lottieDx = lottieBox.classList.contains('is-on') ? [parseFloat(lottieBox.style.left) - parseFloat(el.style.left), parseFloat(lottieBox.style.top) - parseFloat(el.style.top)] : null; // exact, not offsetLeft's rounded px
