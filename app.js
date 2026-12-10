@@ -297,7 +297,7 @@
   // ---- Nearby category chips: pins (Map/Pin Type), the nearest place and View all follow the chip (N1 6119:16341) ----
   const NEARBY = {
     swap: { name: 'Ngara', status: '<span class="status heading-14"><img src="assets/battery-charging.svg" width="16" height="16" alt="">Available</span>', dist: '1.2 km', ride: '4 min ride', all: 'View all swap stations' },
-    service: { name: 'Ngara Service Centre', status: '<span class="status heading-14">Open</span>', dist: '1.8 km', ride: '6 min ride', all: 'View all service centres' },
+    service: { name: 'Covenat Swap/ Spares', status: '<span class="status heading-14">Open</span>', dist: '1.2 km', ride: '3 min ride', all: 'View all service centres' }, // nairobi-map: nearest real centre in data/nairobi-stations.js
   };
   function switchPins(map, cat) {
     if (map.dataset.cat === cat) return;
