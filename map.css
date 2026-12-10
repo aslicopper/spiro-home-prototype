@@ -1,0 +1,18 @@
+/* Find us live map (2026-12-10), see map.js. The static images stay underneath until the style loads. */
+.fmap-live { position: absolute; inset: 0; touch-action: none; }
+.fmap.is-live .fmap-img { display: none; }
+.fmap.is-live .frider { pointer-events: none; }
+.fmap .maplibregl-canvas { outline: none; }
+.fpins .fpin-named.is-crowded { opacity: 0; pointer-events: none; }
+/* Pin label as Map/Pin 4752:2453 (Label 4752:2456): shadow/md, inside stroke fading in from the top to the pin colour at 30% */
+.fmap .fpin-label { padding: 0 6.5px; border: 1.5px solid transparent; /* 1.5px, thicker than Figma's 1px (Ronak, 2026-12-10) */ box-shadow: var(--spiro-shadow-md);
+  background: linear-gradient(var(--pin-label-bg), var(--pin-label-bg)) padding-box,
+    linear-gradient(to bottom, transparent, color-mix(in srgb, var(--pin, var(--spiro-place-swap-default)) 30%, transparent)) border-box; }
+/* Lottie hand-off (Ronak, 2026-12-10): the icon hides while the Lottie plays; the white ring rides on the Lottie head
+   (.fpin-ring, map.js), thinning as the pin rises and growing back as it comes down. The label fades out on open and
+   back in during the shrink. */
+.fpins .fpin-named .fpin-label { transition: opacity .3s var(--ease-soft); }
+.view-find .fpins .fpin-named.is-picked.is-lottie { opacity: 1; transition: none; }
+.view-find.is-selected .fpins .fpin-named.is-lottie .fpin-label { opacity: 0; }
+.fpins .fpin-named.is-lottie .fpin-icon { opacity: 0; }
+.fpin-ring { position: absolute; z-index: 1; border-radius: var(--spiro-radius-pill); pointer-events: none; }

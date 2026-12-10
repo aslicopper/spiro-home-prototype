@@ -297,7 +297,7 @@
   // ---- Nearby category chips: pins (Map/Pin Type), the nearest place and View all follow the chip (N1 6119:16341) ----
   const NEARBY = {
     swap: { name: 'Ngara', status: '<span class="status heading-14"><img src="assets/battery-charging.svg" width="16" height="16" alt="">Available</span>', dist: '1.2 km', ride: '4 min ride', all: 'View all swap stations' },
-    service: { name: 'Ngara Service Centre', status: '<span class="status heading-14">Open</span>', dist: '1.8 km', ride: '6 min ride', all: 'View all service centres' },
+    service: { name: 'Covenat Swap/ Spares', status: '<span class="status heading-14">Open</span>', dist: '1.2 km', ride: '3 min ride', all: 'View all service centres' }, // nairobi-map: nearest real centre in data/nairobi-stations.js
   };
   function switchPins(map, cat) {
     if (map.dataset.cat === cat) return;
@@ -457,6 +457,7 @@
       S('Pangani Charging Point', 'Thika Road, Pangani, Nairobi', 'Closes soon', '3.3 km', 'busy', '9 mins', 'Until 8 pm'),
     ],
   };
+  /* nairobi-map: real Nairobi stations from the website map (map.js) */ const NM = window.NairobiMap; if (NM) NM.adopt(CATS, STATIONS); /* /nairobi-map */
   const fview = $('#view-find');
   const fmap = $('#fmap');
   const sheet = $('#fsheet');
@@ -474,6 +475,7 @@
     : a === 'busy' ? dot + '<span class="avail is-busy"><img src="assets/batt-red.svg" width="20" height="20" alt="">High demand</span>' : '');
   const heartImg = on => `<img src="assets/${on ? 'heart-on' : 'heart'}.svg" width="20" height="17.593" alt="">`;
   function renderPins() {
+    if (NM) return NM.renderPins(cat); // nairobi-map
     $('#fpins').innerHTML = CATS[cat].pins.map(([n, x, y]) =>
       `<span class="fpin-named" data-name="${n}" style="left:${x}px;top:${y}px"><span class="fpin-icon"><img src="assets/fpin-named.svg" alt=""><span class="pin-dot"></span></span><span class="fpin-label">${n}</span></span>`).join('');
   }
@@ -603,7 +605,7 @@
   $('#fpins').addEventListener('click', e => {
     const pin = e.target.closest('.fpin-named');
     if (!pin) return;
-    const i = STATIONS[cat].findIndex(s => s.name.startsWith(pin.dataset.name));
+    const i = pin.dataset.i ? +pin.dataset.i : STATIONS[cat].findIndex(s => s.name.startsWith(pin.dataset.name)); // nairobi-map: data-i
     openDetail(i < 0 ? 0 : i);
   });
 
@@ -638,12 +640,13 @@
     renderDetail();
     const name = STATIONS[cat][i].name;
     const pins = $$('#fpins .fpin-named');
-    const pin = pins.find(p => name.startsWith(p.dataset.name)) || pins.find(p => p.dataset.name === 'Ngara');
+    const pin = (NM && pins.find(p => +p.dataset.i === i)) || pins.find(p => name.startsWith(p.dataset.name)) || pins.find(p => p.dataset.name === 'Ngara'); // nairobi-map: data-i
     pins.forEach(p => p.classList.toggle('is-picked', p === pin));
     const big = $('.fpin-big');
     big.style.left = `${parseFloat(pin.style.left) - 18}px`;
     big.style.top = `${parseFloat(pin.style.top) - 36}px`;
     growPin(pin);
+    if (NM) NM.focus(pin); // nairobi-map
     fview.classList.add('is-selected');
     fdetail.classList.add('is-on');
     fdetail.setAttribute('aria-hidden', 'false');
