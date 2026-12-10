@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
+  const PRESSABLE = '.mbike, .mbike-all, #mybk-back, .offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -388,24 +388,36 @@
       return say(n === 'Log out' ? 'Log out asks to confirm here (next round)' : `${n} opens here (next round)`);
     }
     if (e.target.closest('#more-profile, #more-avatar')) return say('Profile opens here (next round)');
-    const show = e.target.closest('.mbike-show');
-    if (show) {
-      const card = show.closest('.mbike');
-      const sel = moreView.querySelector('.mbike.is-selected');
-      const badge = sel.querySelector('.mbike-sel');
-      sel.classList.remove('is-selected');
-      show.classList.remove('is-pressed');
-      badge.replaceWith(show);
-      card.querySelector('.mbike-foot').appendChild(badge);
-      card.classList.add('is-selected');
-      say(`${card.dataset.plate} now shows on Home`);
-    }
+    const bk = e.target.closest('.mbike');
+    if (bk) return say(`${bk.dataset.plate} details open here (next round)`);
+    if (e.target.closest('#mbike-all')) return openMyBikes();
   });
-  const mTrack = $('#mbike-track'), mDots = $$('#mbike-dots span');
-  mTrack.addEventListener('scroll', () => {
-    const i = Math.min(Math.round(mTrack.scrollLeft / 292), mDots.length - 1);
-    mDots.forEach((d, k) => d.classList.toggle('is-on', k === i));
-  }, { passive: true });
+  // My vehicles: More/Bike row list (Y2). Plan figures are placeholders. The first bike is the one on Home.
+  // ?bikes=1 (Y1, no Selected pill), 2 (Y2, default) or 5 (Y3: two rows + View all, then My bikes Y4).
+  const bikesParam = +new URLSearchParams(location.search).get('bikes');
+  const MY_BIKES = [
+    ['KMGL413G', 'green', 'KES 1,450 due 15 Dec'],
+    ['KMGL789X', 'blue', 'KES 1,450 overdue', true],
+    ['KMGL233G', 'red', 'KES 1,450 due 16 Dec'],
+    ['KMGL423G', 'yellow', 'KES 1,450 due 17 Dec'],
+    ['KMGL812G', 'black', 'KES 1,450 due 18 Dec'],
+  ].slice(0, [1, 2, 5].includes(bikesParam) ? bikesParam : 2);
+  const bikeRow = ([plate, colour, plan, overdue], k) => {
+    const sel = k === 0 && MY_BIKES.length > 1;
+    return `<button class="mbike${sel ? ' is-selected' : ''}" data-plate="${plate}">
+      <span class="mbike-thumb"><img class="${colour === 'green' ? 'is-home' : 'is-asset'}" src="assets/more/bikes/${colour}.png?v=2" alt=""></span>
+      <span class="mbike-info"><span class="heading-16 mbike-plate">${plate}</span><span class="mbike-model-row"><span class="body-16 mbike-model">Ekon 450m</span>${sel ? '<span class="mbike-sel caps-12">Selected</span>' : ''}</span><span class="body-14 mbike-plan${overdue ? ' is-overdue' : ''}">${plan}</span></span>
+      <span class="mbike-chev" aria-hidden="true"></span></button>`;
+  };
+  $('#mbike-list').innerHTML = MY_BIKES.slice(0, 2).map(bikeRow).join('') +
+    (MY_BIKES.length > 2 ? `<button class="mbike-all heading-16" id="mbike-all">View all bikes (${MY_BIKES.length})</button>` : '');
+  $('#mybk-list').innerHTML = MY_BIKES.map(bikeRow).join('');
+  const myBikes = $('#my-bikes');
+  function openMyBikes() { myBikes.querySelector('.mybk-scroll').scrollTop = 0; myBikes.classList.add('is-on'); myBikes.setAttribute('aria-hidden', 'false'); }
+  function closeMyBikes() { myBikes.classList.remove('is-on'); myBikes.setAttribute('aria-hidden', 'true'); }
+  $('#mybk-back').addEventListener('click', closeMyBikes);
+  myBikes.addEventListener('click', e => { const bk = e.target.closest('.mbike'); if (bk) say(`${bk.dataset.plate} details open here (next round)`); });
+  $$('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.tab !== 'more') closeMyBikes(); }));
 
   // Scrolled=true while scrolling down past the hero; expands on scroll up or near the top.
   let lastY = 0;

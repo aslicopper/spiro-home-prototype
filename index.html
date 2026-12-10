@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="assets/app-icon.png">
 <meta name="robots" content="noindex, nofollow">
 <title>Spiro Home Prototype</title>
-<link rel="stylesheet" href="tokens.css?v=h33">
-<link rel="stylesheet" href="styles.css?v=h33">
+<link rel="stylesheet" href="tokens.css?v=h35">
+<link rel="stylesheet" href="styles.css?v=h35">
 <!-- nairobi-map: MapLibre (as the website map) + live map -->
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
 <link rel="stylesheet" href="map.css?v=m13">
@@ -245,7 +245,7 @@
       </div>
     </div>
   </section>
-  <!-- More tab (section More 7610:67091; R1 7610:67092). No top nav: profile header, My vehicles, Account, Log out. -->
+  <!-- More tab (section More 7610:67091; Y2 7633:32370, bike rows; the R1-R3 carousel is archived). No top nav: profile header, My vehicles, Account, Log out. -->
   <section class="view view-more" data-page="more" id="view-more" aria-hidden="true">
     <div class="more-head">
       <button class="more-hi" id="more-profile"><span class="body-14 more-hello">Hi 👋</span><span class="heading-24">Fredrick Turungi</span></button>
@@ -254,17 +254,8 @@
     <div class="more-body">
       <div class="more-group">
         <div class="more-label label-14">My vehicles</div>
-        <div class="mbike-track" id="mbike-track">
-          <div class="mbike is-selected" data-plate="KMGL413G">
-            <div class="mbike-img"><img src="assets/bike.png" width="196" height="196" alt="Ekon 450m"></div>
-            <div class="mbike-foot"><div><div class="heading-18">KMGL413G</div><div class="body-14 mbike-model">Ekon 450m</div></div><span class="mbike-sel caps-12">Selected</span></div>
-          </div>
-          <div class="mbike" data-plate="KMGL789X">
-            <div class="mbike-img"><img src="assets/bike.png" width="196" height="196" alt="Ekon 450m"></div>
-            <div class="mbike-foot"><div><div class="heading-18">KMGL789X</div><div class="body-14 mbike-model">Ekon 450m</div></div><button class="mbike-show button-16">Show on Home</button></div>
-          </div>
-        </div>
-        <div class="mbike-dots" id="mbike-dots"><span class="is-on"></span><span></span></div>
+        <!-- More/Bike row (7632:18600) list, Y1-Y3 (7633:32321, 7633:32370, 7633:32434). Filled by app.js; ?bikes=1|2|5 picks the case. -->
+        <div class="mbike-list" id="mbike-list"></div>
       </div>
       <div class="more-group more-account">
         <div class="more-label label-14">Account</div>
@@ -394,6 +385,14 @@
       </div>
     </div>
   </section>
+  <!-- My bikes (Y4 7633:32498): opens from "View all bikes" on More; the tab bar stays, More active. -->
+  <section class="bd mybk" id="my-bikes" aria-hidden="true">
+    <header class="bd-head"><button class="chat-back" id="mybk-back" aria-label="Back"><img src="assets/arrow-left.svg" width="20" height="20" alt=""></button></header>
+    <div class="mybk-scroll">
+      <div class="mybk-title"><h1 class="heading-24">My bikes</h1><p class="body-14">Tap a bike to see its details and plan</p></div>
+      <div class="mbike-list" id="mybk-list"></div>
+    </div>
+  </section>
   <!-- Bike details: placeholder from Main "Vehicle Details" 3:24052 (D1 7688:42229). Opens from the hero bike and the bike footer. -->
   <section class="bd" id="bike-details" aria-hidden="true">
     <header class="bd-head">
@@ -427,6 +426,6 @@
 <script src="data/nairobi-stations.js?v=m1"></script>
 <script src="map.js?v=m13"></script>
 <!-- /nairobi-map -->
-<script src="app.js?v=h33"></script>
+<script src="app.js?v=h35"></script>
 </body>
 </html>
