@@ -14,9 +14,6 @@
 <title>Spiro Home Prototype</title>
 <link rel="stylesheet" href="tokens.css?v=h30">
 <link rel="stylesheet" href="styles.css?v=h30">
-<!-- nairobi-map: MapLibre (as the website map) + live map -->
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="map.css?v=m12">
 </head>
 <body>
 <!-- Prototype of Figma "Spiro - Consumer App 2.0" › Homepage Rewamp › Tabs section (6911:27462): H1 Home, M1 Find us (6920:16445), U1 Support (6911:27781).
@@ -185,7 +182,6 @@
       <img class="fmap-img" src="assets/nairobi-03.png" alt="">
       <img class="fmap-img" src="assets/nairobi-02.png" alt="">
       <img class="fmap-img" src="assets/nairobi-01.png" alt="">
-      <div class="fmap-live" id="fmap-live"></div><!-- nairobi-map: live map, map.js -->
       <div class="fpins" id="fpins"></div>
       <span class="frider"><img src="assets/rider-72.png" alt=""></span>
       <!-- M3: the selected station's large pin -->
@@ -422,11 +418,6 @@
   <div class="launch is-on" id="launch" aria-hidden="true"><div class="launch-anim" id="launch-anim"></div><div class="launch-doors"><span class="door door-l"></span><span class="door door-r"></span></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
-<!-- nairobi-map -->
-<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="data/nairobi-stations.js?v=m1"></script>
-<script src="map.js?v=m11"></script>
-<!-- /nairobi-map -->
-<script src="app.js?v=h31"></script>
+<script src="app.js?v=h30"></script>
 </body>
 </html>

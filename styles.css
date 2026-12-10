@@ -76,7 +76,7 @@ html, body { overflow: hidden; }
 .app-bar.is-scrolled .wallet-chip { filter: none; }
 .app-bar.is-scrolled::before { opacity: 1; }
 .top-nav { position: relative; width: 375px; padding: 16px; display: flex; align-items: center; justify-content: space-between; }
-.lead-logo { width: 60px; height: 24.166px; margin-left: 5px; background: var(--spiro-fg-default-80); -webkit-mask: url(assets/spiro-logo-lead.svg) center / 100% 100% no-repeat; mask: url(assets/spiro-logo-lead.svg) center / 100% 100% no-repeat; } /* x 21, y 68 */
+.lead-logo { width: 60px; height: 24.166px; margin-left: 5px; background: var(--spiro-fg-default); -webkit-mask: url(assets/spiro-logo-lead.svg) center / 100% 100% no-repeat; mask: url(assets/spiro-logo-lead.svg) center / 100% 100% no-repeat; } /* x 21, y 68 */
 .lead-logo.is-pressed { transform: scale(.96); }
 .wallet-chip { height: 40px; padding: 10px 12px; gap: 4px; display: flex; align-items: center; border-radius: var(--spiro-radius-pill); background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-subtle); filter: drop-shadow(0 4px 3px rgba(15,14,37,.08)) drop-shadow(0 10px 7.5px rgba(15,14,37,.1)); }
 
@@ -886,3 +886,20 @@ html, body { overflow: hidden; }
 .hero.is-hard .front-panel { padding-top: 1px; } /* hard offline and Loading: platform 90 at 273 (C2 7649:73340, L1) */
 .front-panel { padding-bottom: var(--spiro-space-4); } /* H1, C1, SV: 17 under the footer row (16 + stroke); hard offline and Loading: 16 */
 .hero.is-hard .front-panel { padding-bottom: calc(var(--spiro-space-4) - 1px); }
+
+/* F7 App open offer sheet (7028:23219, 2026-12-11): full-bleed art 375 x 465, centred copy over a white fade, Refer now. Sheet 553 tall, close 22 above it */
+.aopen-sheet.is-offer { background: transparent; }
+.aopen-sheet.is-offer .sheet-x { top: -62px; }
+.ao-offer { position: relative; overflow: hidden; border-radius: var(--spiro-radius-24) var(--spiro-radius-24) 0 0; background: #CEE1FD; /* Figma: unbound hex (offer/tone is #CDE0FD) */ padding-bottom: calc(var(--sab) + 6px); }
+.ao-offer .ao-art { position: absolute; left: 0; top: 0; width: 100%; height: 465px; border-radius: 0; background: none; overflow: hidden; }
+.ao-offer .ao-art img { position: absolute; left: 0; top: -0.19%; width: 100%; height: 100.12%; object-fit: fill; }
+.ao-offer .ao-body { position: relative; gap: 16px; padding: 304px 20px 0; }
+.ao-offer .ao-body::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * (var(--sab) + 6px)); height: calc(341px - 50px + var(--sab) + 6px); background: linear-gradient(180deg, rgba(255,255,255,0), var(--spiro-bg-contrast)); }
+.ao-offer .ao-head { position: relative; text-align: center; }
+.ao-offer .ao-head .body-16 { color: var(--spiro-fg-default-60); }
+.ao-offer .ao-cta { position: relative; height: 50px; }
+
+/* Bike strip press, end to end (2026-12-11): the wash fills the panel's width and bottom, under its 24 corners; no scale */
+.hfoot::before { inset: 1px calc(1px - var(--spiro-space-4)) calc(-1 * var(--spiro-space-4)); border-radius: 0 0 calc(var(--spiro-radius-24) - 1px) calc(var(--spiro-radius-24) - 1px); }
+.hero.is-hard .hfoot::before { bottom: calc(1px - var(--spiro-space-4)); }
+.hfoot.is-pressed { transform: none; }

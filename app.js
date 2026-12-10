@@ -297,7 +297,7 @@
   // ---- Nearby category chips: pins (Map/Pin Type), the nearest place and View all follow the chip (N1 6119:16341) ----
   const NEARBY = {
     swap: { name: 'Ngara', status: '<span class="status heading-14"><img src="assets/battery-charging.svg" width="16" height="16" alt="">Available</span>', dist: '1.2 km', ride: '4 min ride', all: 'View all swap stations' },
-    service: { name: 'Covenat Swap/ Spares', status: '<span class="status heading-14">Open</span>', dist: '1.2 km', ride: '3 min ride', all: 'View all service centres' }, // nairobi-map: nearest real centre in data/nairobi-stations.js
+    service: { name: 'Ngara Service Centre', status: '<span class="status heading-14">Open</span>', dist: '1.8 km', ride: '6 min ride', all: 'View all service centres' },
   };
   function switchPins(map, cat) {
     if (map.dataset.cat === cat) return;
@@ -457,7 +457,6 @@
       S('Pangani Charging Point', 'Thika Road, Pangani, Nairobi', 'Closes soon', '3.3 km', 'busy', '9 mins', 'Until 8 pm'),
     ],
   };
-  /* nairobi-map: real Nairobi stations from the website map (map.js) */ const NM = window.NairobiMap; if (NM) NM.adopt(CATS, STATIONS); /* /nairobi-map */
   const fview = $('#view-find');
   const fmap = $('#fmap');
   const sheet = $('#fsheet');
@@ -475,7 +474,6 @@
     : a === 'busy' ? dot + '<span class="avail is-busy"><img src="assets/batt-red.svg" width="20" height="20" alt="">High demand</span>' : '');
   const heartImg = on => `<img src="assets/${on ? 'heart-on' : 'heart'}.svg" width="20" height="17.593" alt="">`;
   function renderPins() {
-    if (NM) return NM.renderPins(cat); // nairobi-map
     $('#fpins').innerHTML = CATS[cat].pins.map(([n, x, y]) =>
       `<span class="fpin-named" data-name="${n}" style="left:${x}px;top:${y}px"><span class="fpin-icon"><img src="assets/fpin-named.svg" alt=""><span class="pin-dot"></span></span><span class="fpin-label">${n}</span></span>`).join('');
   }
@@ -605,7 +603,7 @@
   $('#fpins').addEventListener('click', e => {
     const pin = e.target.closest('.fpin-named');
     if (!pin) return;
-    const i = pin.dataset.i ? +pin.dataset.i : STATIONS[cat].findIndex(s => s.name.startsWith(pin.dataset.name)); // nairobi-map: data-i
+    const i = STATIONS[cat].findIndex(s => s.name.startsWith(pin.dataset.name));
     openDetail(i < 0 ? 0 : i);
   });
 
@@ -640,13 +638,12 @@
     renderDetail();
     const name = STATIONS[cat][i].name;
     const pins = $$('#fpins .fpin-named');
-    const pin = (NM && pins.find(p => +p.dataset.i === i)) || pins.find(p => name.startsWith(p.dataset.name)) || pins.find(p => p.dataset.name === 'Ngara'); // nairobi-map: data-i
+    const pin = pins.find(p => name.startsWith(p.dataset.name)) || pins.find(p => p.dataset.name === 'Ngara');
     pins.forEach(p => p.classList.toggle('is-picked', p === pin));
     const big = $('.fpin-big');
     big.style.left = `${parseFloat(pin.style.left) - 18}px`;
     big.style.top = `${parseFloat(pin.style.top) - 36}px`;
     growPin(pin);
-    if (NM) NM.focus(pin); // nairobi-map
     fview.classList.add('is-selected');
     fdetail.classList.add('is-on');
     fdetail.setAttribute('aria-hidden', 'false');
@@ -1109,6 +1106,7 @@
     aKind = kind;
     const r = RATE[kind];
     aSheet.setAttribute('aria-label', r ? r.title : 'Offer');
+    aSheet.classList.toggle('is-offer', !r);
     aSheet.innerHTML = X + (r ? `
       <div class="ao-rate">
         <span class="ao-ic"><span style="--icon:url(assets/${r.icon})"></span></span>
@@ -1116,15 +1114,12 @@
         <div class="ao-stars">${[1, 2, 3, 4, 5].map(n => `<button class="ao-star" data-star="${n}" aria-label="${n} star${n > 1 ? 's' : ''}"><img src="assets/star-36.svg" alt=""></button>`).join('')}</div>
         <p class="ao-hint body-12">Tap a star to rate</p>
       </div>` : `
-      <div class="ao-art"><img src="assets/offer-refer.png" alt=""></div>
-      <div class="ao-body">
-        <div class="ao-head"><p class="heading-24">Ride with a friend, get 5 free swaps</p><p class="body-16">Bring a rider to Spiro. When they get their bike and make their first swap, 5 free swaps land in your wallet.</p></div>
-        <div class="ao-how"><p class="caps-12">How it works</p>
-          ${['Share your code with a friend', 'Your friend gets a Spiro bike', 'After their first swap, you get 5 free swaps'].map((t, k) =>
-            `<div class="ao-step"><span class="ao-num heading-14">${k + 1}</span><span class="body-14">${t}</span></div>`).join('')}</div>
-        <div class="ao-div"></div>
-        <p class="ao-note body-12">No limit on friends · offer ends Sunday</p>
-        <button class="ao-cta button-18">Share my code</button>
+      <div class="ao-offer">
+        <div class="ao-art"><img src="assets/offer-refer.png" alt=""></div>
+        <div class="ao-body">
+          <div class="ao-head"><p class="heading-24">Ride with a friend,<br>get 5 free swaps</p><p class="body-16">Bring a rider to Spiro. When they get their bike and make their first swap, 5 free swaps land in your wallet.</p></div>
+          <button class="ao-cta button-18">Refer now</button>
+        </div>
       </div>`);
     aopen.classList.add('is-on');
     aopen.setAttribute('aria-hidden', 'false');
@@ -1145,7 +1140,7 @@
       setTimeout(() => closeAppOpen(false), 700);
       return;
     }
-    if (e.target.closest('.ao-cta')) { say('Share sheet opens here (next round)'); closeAppOpen(false); return; }
+    if (e.target.closest('.ao-cta')) { say('Refer flow opens here (next round)'); closeAppOpen(false); return; }
     if (e.target.closest('[data-aopen-close]')) closeAppOpen(true);
   });
 
