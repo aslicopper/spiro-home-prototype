@@ -877,3 +877,5 @@ html, body { overflow: hidden; }
 .hfoot-sk-l, .hfoot-sk-r { display: block; border-radius: var(--spiro-radius-pill); }
 .hfoot-sk-l { width: 144px; height: 14px; }
 .hfoot-sk-r { width: 80px; height: 10px; }
+/* Footer Divider=false when nothing sits above it: hard offline and Loading (7806:19897, 2026-12-10). The 1px stays so nothing moves. */
+.hero.is-hard .hfoot { border-top-color: transparent; }
