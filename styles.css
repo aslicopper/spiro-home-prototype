@@ -551,13 +551,15 @@ html, body { overflow: hidden; }
 .device, .view-find, .fsheet { overflow: clip; }
 
 /* ---------- Hero/Platform (7499:25576), finalised 2026-12-09 ---------- */
-/* Panel bottom sits at Figma y 473 (518 on service screens): 16 above the hero's bottom. Taller states grow upwards. */
+/* Panel bottom sits at Figma y 473 (513 on service screens, 21 above the content): 16 above the hero's bottom. Taller states grow upwards. */
 .hero.is-tall { height: calc(var(--sat) + 490px); }
 /* With the toast (Bike connection C1–C3, 2026-12-10): platform top stays at 273, content 24 below the toast (528; 418 hard offline) */
 .hero.has-toast { height: calc(var(--sat) + 484px); }
 .hero.is-hard.has-toast { height: calc(var(--sat) + 374px); }
-.hero.is-tall.has-toast { height: calc(var(--sat) + 529px); }
+.hero.is-tall.has-toast { height: calc(var(--sat) + 524px); }
 .platform { left: 21px; bottom: 16px; width: 334px; isolation: isolate; }
+/* SV screens: steps 25 tall (2026-12-10), panel 303–513, content stays at 534 */
+.hero.is-tall .platform { bottom: 21px; }
 .hero.has-toast .platform { bottom: 24px; } /* the toast hangs 31 below the panel; content sits 24 below it */
 .platform-unit { position: relative; z-index: 2; display: flex; flex-direction: column; }
 .platform-top { display: block; width: 334px; height: 36px; margin-bottom: -1px; overflow: visible; }
@@ -604,13 +606,16 @@ html, body { overflow: hidden; }
 .sv-status { width: 100%; display: flex; flex-direction: column; gap: 2px; }
 .sv-status .heading-18 { color: var(--spiro-fg-default); }
 .sv-status .body-14 { color: var(--spiro-fg-muted); }
-.sv-steps { width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.sv-steps { width: 100%; display: flex; flex-direction: column; gap: 11px; text-align: left; } /* Hero/Service step 7610:68317: segment 6, gap 11, trimmed label 8 = 25 */
 .sv-segs, .sv-labels { display: flex; gap: 4px; }
 .sv-segs > span { flex: 1; height: 6px; border-radius: 3px; background: var(--spiro-bg-subtle); }
 .sv-segs > .is-done { background: var(--spiro-success-default); }
 .sv-segs > .is-prog { background: var(--spiro-warning-default); }
-.sv-labels > span { flex: 1; color: var(--spiro-fg-subtle); }
-.sv-labels > .is-cur { color: var(--spiro-fg-default); }
+/* vertical-trim-12-regular / vertical-trim-12: 12 px DM Sans trimmed to cap height and baseline.
+   DM Sans (ascent .992, descent .31, cap .7) in a 12 px line: cap top 1.7 below the box top, baseline 1.9 above its bottom.
+   Negative margins trim the box; descenders still paint (no clipping). */
+.sv-labels > span { flex: 1; font: 400 12px/12px "DM Sans", sans-serif; letter-spacing: -0.02em; margin: -1.7px 0 -1.9px; color: var(--spiro-fg-subtle); }
+.sv-labels > .is-cur { font-weight: 600; color: var(--spiro-fg-default); }
 .sv-code { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .sv-code > .body-14, .sv-place { width: 100%; color: var(--spiro-fg-muted); }
 .sv-digits { display: flex; gap: 8px; }

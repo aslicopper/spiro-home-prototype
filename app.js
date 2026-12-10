@@ -152,7 +152,7 @@
        <p class="sv-place body-14">${s.place}</p>`
     : `<div class="sv-status"><p class="heading-18">${s.title}</p><p class="body-14 ellipsis">${s.sub}</p></div>
        <div class="sv-steps"><div class="sv-segs">${STEPS.map((_, k) => `<span class="${k < s.done ? 'is-done' : (s.prog && k === s.done ? 'is-prog' : '')}"></span>`).join('')}</div>
-       <div class="sv-labels body-12">${STEPS.map((l, k) => `<span class="${k === s.cur ? 'is-cur' : ''}">${l}</span>`).join('')}</div></div>`)
+       <div class="sv-labels">${STEPS.map((l, k) => `<span class="${k === s.cur ? 'is-cur' : ''}">${l}</span>`).join('')}</div></div>`)
     + `<button class="sv-cta button-16${s.dark ? ' is-dark' : ''}">${s.cta}</button></div>`;
   $('#front-panel').addEventListener('click', e => {
     const b = e.target.closest('.sv-cta, .hfoot-link');
