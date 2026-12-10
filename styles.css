@@ -378,7 +378,7 @@ html, body { overflow: hidden; }
   color: transparent !important; border-color: transparent !important; box-shadow: none !important; filter: none !important; pointer-events: none;
 }
 .view-home.is-loading :is(.att-card, .offer-card, .nearby-card, .product, .chip, .view-all) > * { visibility: hidden; }
-.view-home.is-loading .section-header { width: 96px; border-radius: 8px; }
+.view-home.is-loading .section-header { width: 96px; border-radius: var(--spiro-radius-pill); } /* L1 7801:44175 */
 .view-home.is-loading :is(.pager, .bike, .strip-dock) { visibility: hidden; }
 
 /* Vehicle card skeleton: two stat blocks, the gauge, the updated line */
