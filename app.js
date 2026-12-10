@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot-row, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
+  const PRESSABLE = '.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -155,7 +155,7 @@
        <div class="sv-labels">${STEPS.map((l, k) => `<span class="${k === s.cur ? 'is-cur' : ''}">${l}</span>`).join('')}</div></div>`)
     + `<button class="sv-cta button-16${s.dark ? ' is-dark' : ''}">${s.cta}</button></div>`;
   $('#front-panel').addEventListener('click', e => {
-    if (e.target.closest('.hfoot-row')) return openBike();
+    if (e.target.closest('.hfoot')) return openBike();
     const b = e.target.closest('.sv-cta');
     if (b) say(`${b.textContent} opens here (next round)`);
   });
@@ -307,7 +307,6 @@
     $('#nearby-meta').innerHTML = `${n.status}<span>•</span><span>${n.dist}</span><span>•</span><span>${n.ride}</span>`;
     $('#nearby-all').textContent = n.all;
   }));
-  $('.nearby-card').addEventListener('click', e => { e.preventDefault(); say('Station detail comes next'); });
   $$('.view-all:not(#nearby-all), .product').forEach(el => el.addEventListener('click', e => { e.preventDefault(); say('Not in this prototype yet'); }));
 
   // ---- Tab bar ----
@@ -367,6 +366,7 @@
     if (name === 'home' && t.classList.contains('is-active')) screen.scrollTo({ top: 0, behavior: 'smooth' });
     setTab(t);
     showPage(name === 'home' ? null : name);
+    if (name === 'support') setTimeout(() => current === 'support' && say('Tap “Bike issue” to see the support flow'), 500);
     syncTabbar();
     appbar.classList.toggle('is-scrolled', name === 'home' && screen.scrollTop > 4);
   }));
@@ -527,30 +527,57 @@
   fsearch.addEventListener('input', renderStations);
   fsearch.addEventListener('keydown', e => { if (e.key === 'Enter') fsearch.blur(); });
   $('#fsearch-close').addEventListener('click', () => { fsearch.value = ''; placeSheet('down'); renderStations(); });
-  let drag = null;
-  $('#fsheet-grab').addEventListener('pointerdown', e => {
-    drag = { y: e.clientY, moved: 0, base: sheetOffset(sheetState) };
-    sheet.classList.add('is-dragging');
-    e.currentTarget.setPointerCapture(e.pointerId);
-  });
-  document.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const zoom = parseFloat(device.style.zoom) || 1;
-    drag.moved = (e.clientY - drag.y) / zoom;
+  // Sheet drag (2026-12-10): pull from anywhere in the sheet, not only the grabber.
+  // A vertical pull moves the sheet when it is down, or when it is up and the list is at its top and the pull is downward;
+  // otherwise the list scrolls. Sideways moves (filter chips) are left alone. A tap on the grabber toggles.
+  let drag = null, pend = null, dragged = false;
+  const zoomOf = () => parseFloat(device.style.zoom) || 1;
+  const startPull = (x, y, target, grab) => {
+    if (target.closest('input, .ffilters') && !grab) return;
+    pend = { x, y, grab, base: sheetOffset(sheetState) };
+  };
+  // returns true when the sheet owns this move (the caller then stops the native scroll)
+  const movePull = (x, y) => {
+    if (pend && !drag) {
+      const dx = (x - pend.x) / zoomOf(), dy = (y - pend.y) / zoomOf();
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return !!pend.grab;
+      const vertical = Math.abs(dy) > Math.abs(dx);
+      const atTop = flist.scrollTop <= 0;
+      if (vertical && (pend.grab || sheetState === 'down' || (atTop && dy > 0))) {
+        drag = { y: pend.y, moved: 0, base: pend.base };
+        sheet.classList.add('is-dragging');
+      }
+      if (!drag) { pend = null; return false; }
+    }
+    if (!drag) return false;
+    drag.moved = (y - drag.y) / zoomOf();
     sheet.style.transform = `translateY(${Math.max(sheetOffset('up'), Math.min(0, drag.base + drag.moved))}px)`;
-  });
-  const endDrag = () => {
-    if (!drag) return;
+    return true;
+  };
+  const endPull = () => {
+    const p = pend;
+    pend = null;
+    if (!drag) { if (p && p.grab) placeSheet(sheetState === 'down' ? 'up' : 'down'); return; } // a tap on the grabber toggles
     sheet.classList.remove('is-dragging');
     const { moved } = drag;
     drag = null;
-    if (Math.abs(moved) < 6) placeSheet(sheetState === 'down' ? 'up' : 'down'); // a tap toggles
-    else if (moved < -40) placeSheet(sheetState === 'search' ? 'search' : 'up');
+    dragged = true;
+    setTimeout(() => { dragged = false; }, 0);
+    if (moved < -40) placeSheet(sheetState === 'search' ? 'search' : 'up');
     else if (moved > 40) placeSheet('down');
     else placeSheet(sheetState);
   };
-  document.addEventListener('pointerup', endDrag);
-  document.addEventListener('pointercancel', endDrag);
+  // Touch: own listeners so a pull can stop the list's native scroll once the sheet takes it
+  sheet.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1) startPull(t.clientX, t.clientY, e.target, !!e.target.closest('#fsheet-grab')); }, { passive: true });
+  sheet.addEventListener('touchmove', e => { const t = e.touches[0]; if (movePull(t.clientX, t.clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
+  sheet.addEventListener('touchend', endPull);
+  sheet.addEventListener('touchcancel', endPull);
+  // Mouse (desktop preview)
+  sheet.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) startPull(e.clientX, e.clientY, e.target, !!e.target.closest('#fsheet-grab')); });
+  document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && pend) movePull(e.clientX, e.clientY); });
+  document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse' && pend) endPull(); });
+  // A pull that ends over a card is not a tap on it
+  sheet.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   $('#ffilters').addEventListener('click', e => {
     const f = e.target.closest('.ffilter');
@@ -727,6 +754,16 @@
     requestAnimationFrame(() => placeSheet('up'));
   };
   $('#nearby-all').addEventListener('click', e => { e.preventDefault(); openFindUs($('#chips .chip.is-selected').dataset.cat); });
+  // Nearby card: Find us with that station's detail open (2026-12-10)
+  $('.nearby-card').addEventListener('click', e => {
+    e.preventDefault();
+    const c = $('#chips .chip.is-selected').dataset.cat;
+    resetFind();
+    setCat(c);
+    $('.tab[data-tab="find"]').click();
+    const i = STATIONS[c].findIndex(s => s.name.startsWith(NEARBY[c].name));
+    setTimeout(() => openDetail(Math.max(0, i)), 260); // after the pins switch to the category
+  });
 
   {
   // ---- Support chat, J flow: Support › Bike issue. Scripted; only the flow's own replies move it on. ----
@@ -737,6 +774,14 @@
   const toEnd = () => clist.scrollTo({ top: clist.scrollHeight, behavior: 'smooth' });
   const live = run => run === chatRun; // false once Back leaves the chat
   const AV = '<span class="cav"><img src="assets/spiro-symbol.svg" alt=""></span>';
+  // Prototype guide: a dark pill says where to tap next and the target gets a soft accent ring
+  const chint = $('#chat-hint');
+  function hint(text, el) {
+    $$('.is-hinted', chat).forEach(x => x.classList.remove('is-hinted'));
+    chint.textContent = text || '';
+    chint.classList.toggle('is-on', !!text);
+    if (el) el.classList.add('is-hinted');
+  }
   function addMsg(bot, html) {
     const m = document.createElement('div');
     m.className = `cmsg ${bot ? 'is-bot' : 'is-rider'}`;
@@ -771,9 +816,11 @@
     box.innerHTML = list.map(l => `<button class="creply body-14${l === go ? ' is-go' : ''}">${l}</button>`).join('');
     clist.append(box);
     toEnd();
+    if (go) hint(`Tap “${go}”`, box.querySelector('.is-go'));
     return new Promise(res => box.addEventListener('click', e => {
       const b = e.target.closest('.creply.is-go');
       if (!b || !live(run)) return;
+      hint('');
       box.classList.add('is-leaving');
       setTimeout(() => { box.remove(); rider(b.textContent); res(b.textContent); }, 220);
     }));
@@ -805,12 +852,16 @@
       await ask(['Today', 'This week', 'Longer ago', 'Not sure'], 'This week');
       const m4 = await step(`<div class="cbub body-14">KMGL 413G needs a technician to check the range. Let's book a service at a centre near you.<button class="cbub-go button-14" id="choose-sc">Choose service centre</button></div>`);
       replies(run, ['Not now'], null);
+      hint('Tap “Choose service centre”', $('#choose-sc'));
       await tapOnce(m4, '#choose-sc');
       if (!live(run)) throw 0;
       openSheet('csheet-centres');
+      hint('Tap “Stima Plaza Service Centre”', $('.ccentre.is-active', chat));
       await tapOnce($('#csheet-centres'), '.ccentre.is-active');
       openSheet('csheet-centre');
+      hint('Tap “Choose this centre”', $('#choose-centre'));
       await tapOnce($('#csheet-centre'), '#choose-centre');
+      hint('');
       if (!live(run)) throw 0;
       openSheet(null);
       $('#choose-sc').disabled = true;
@@ -825,7 +876,9 @@
       $$('.ctopic', chat).forEach(t => t.classList.remove('is-on'));
       $('#ctopic-go').disabled = true;
       openSheet('csheet-topics');
+      hint('Pick “Wallet”, then Continue', $('.ctopic.is-active', chat));
       await tapOnce($('#csheet-topics'), '#ctopic-go:not([disabled])');
+      hint('');
       if (!live(run)) throw 0;
       openSheet(null);
       await wait(350);
@@ -843,13 +896,17 @@
       const field = $('#chat-field'), send = $('#chat-send');
       chat.classList.add('has-composer');
       toEnd();
+      hint('Tap the message box to type', $('#chat-composer'));
       await tapOnce($('#chat-composer'), '#chat-field');
+      hint('');
       const TEXT = 'My seat lock is jammed and the key gets stuck';
       field.textContent = '';
       field.classList.add('is-typed');
       for (let i = 1; i <= TEXT.length; i++) { if (!live(run)) throw 0; field.textContent = TEXT.slice(0, i); await wait(28); }
       send.classList.add('is-ready');
+      hint('Tap send', send);
       await tapOnce($('#chat-composer'), '#chat-send.is-ready');
+      hint('');
       if (!live(run)) throw 0;
       chat.classList.remove('has-composer');
       rider(TEXT);
@@ -867,9 +924,11 @@
       clist.append(note);
       chat.classList.add('is-closed');
       setTimeout(toEnd, 60);
+      setTimeout(() => { if (live(run)) { hint('That’s the whole flow. Rate it, or tap back'); setTimeout(() => live(run) && hint(''), 3500); } }, 900);
     } catch (e) { if (e !== 0) throw e; }
   }
   function resetChat() {
+    hint('');
     clist.innerHTML = '';
     chat.classList.remove('is-closed', 'has-composer', 'has-sheet');
     $$('.csheet', chat).forEach(s => s.classList.remove('is-on'));
@@ -887,6 +946,7 @@
   }
   $('#chat-back').addEventListener('click', () => {
     chatRun++;
+    hint('');
     chat.classList.remove('is-on');
     chat.setAttribute('aria-hidden', 'true');
     setTimeout(resetChat, 500);
@@ -897,6 +957,7 @@
     if (!t) return;
     t.classList.add('is-on');
     $('#ctopic-go').disabled = false;
+    hint('Tap Continue', $('#ctopic-go'));
   });
   $('#cmap-back').addEventListener('click', () => openSheet('csheet-centres'));
   // Rating: one rating, tapped stars fill warning/default
