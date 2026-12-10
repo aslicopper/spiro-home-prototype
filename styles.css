@@ -383,7 +383,6 @@ html, body { overflow: hidden; }
 
 /* Vehicle card skeleton: two stat blocks, the gauge, the updated line */
 .vc-skel, .bike-loading { display: none; pointer-events: none; }
-.view-home.is-loading .vc-skel, .view-home.is-loading .bike-loading { display: block; }
 .vc-skel > * { position: absolute; border-radius: 8px; }
 /* Generic Idle bike (1000 x 1000) in the bike slot */
 
@@ -640,8 +639,8 @@ html, body { overflow: hidden; }
 
 /* Loading: shimmer over the stats row; the Generic Idle bike plays in the bike slot */
 .vc-skel, .bike-loading { display: none; pointer-events: none; }
-.view-home.is-loading .vc-skel, .view-home.is-loading .bike-loading { display: block; }
-.view-home.is-loading .front-panel > * { visibility: hidden; }
+.view-home.is-loading .bike-loading { display: block; } /* Loading = hard offline layout + ghost bike, no shimmer over the stats (2026-12-10) */
+.view-home.is-loading .bike-hit { pointer-events: none; }
 .vc-skel { position: absolute; left: 16px; right: 16px; top: 35px; height: 165px; }
 .vc-skel > * { position: absolute; border-radius: 8px; }
 .sk-side { top: 28px; width: 64px; height: 61px; }

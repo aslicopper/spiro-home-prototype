@@ -187,11 +187,12 @@
       }, 400);
     }, 2000);
   }
-  function renderVehicle() {
-    const service = SERVICE[settings.vehicle];
+  // loading=true: the Loading preset (Hero/Bike visual State=Loading 7786:19555) is the hard offline preset with the ghost bike
+  function renderVehicle(loading = false) {
+    const service = loading ? null : SERVICE[settings.vehicle];
     const bike = BIKES[settings.vehicle] || BIKES.running; // service screens show the Running render, as in Figma
-    const offline = settings.connection !== 'online';
-    const hard = settings.connection === 'hard';
+    const offline = loading || settings.connection !== 'online';
+    const hard = loading || settings.connection === 'hard';
     $('#front-panel').innerHTML = service ? serviceHTML(service) + footerHTML : (hard ? '' : statsHTML(bike)) + footerHTML;
     $('.hero').classList.toggle('is-tall', !!service);
     clearTimeout(tuckTimer);
@@ -1093,6 +1094,7 @@
     resetFind();
     closeAppOpen(false);
     renderHome();
+    renderVehicle(true);
     if (idleBike) idleBike.play();
     launchEl.classList.remove('is-ready', 'is-opening', 'is-open');
     launchEl.classList.add('is-on');
@@ -1100,6 +1102,7 @@
       if (run !== launchRun) return;
       launchEl.classList.remove('is-on', 'is-opening', 'is-open', 'is-ready');
       launchTimer = setTimeout(() => {
+        renderVehicle();
         homeView.classList.remove('is-loading');
         homeView.classList.add('is-reveal');
         if (idleBike) idleBike.pause();
