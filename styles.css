@@ -331,14 +331,15 @@ html, body { overflow: hidden; }
 
 /* Map/Pin (4752:2477) by category. Swap keeps its exported SVG; service and charging are drawn:
    24 circle in place/<type>/default, 2px bg/white ring, 14 white glyph, label place/<type>/bg. */
-[data-cat="swap"] { --pin-label-bg: var(--spiro-place-swap-bg); --pin-label-fg: var(--spiro-accent-hover); }
+[data-cat="swap"] { --pin: var(--spiro-place-swap-default); --pin-glyph: url(assets/pin-glyph-swap.svg); --pin-label-bg: var(--spiro-place-swap-bg); --pin-label-fg: var(--spiro-accent-hover); }
 [data-cat="service"] { --pin: var(--spiro-place-service-default); --pin-glyph: url(assets/pin-glyph-service.svg); --pin-label-bg: var(--spiro-place-service-bg); --pin-label-fg: var(--spiro-warning-fg); }
 [data-cat="charging"] { --pin: var(--spiro-place-charging-default); --pin-glyph: url(assets/pin-glyph-plug.svg); --pin-label-bg: var(--spiro-place-charging-bg); --pin-label-fg: var(--spiro-success-hover); }
-.pin-dot { display: none; position: absolute; left: 0; top: 0; width: 24px; height: 24px; box-sizing: border-box; border-radius: var(--spiro-radius-pill); border: 2px solid var(--spiro-bg-white, #fff); background: var(--pin); place-items: center; filter: drop-shadow(0 4px 3px rgba(15,14,37,.08)) drop-shadow(0 10px 7.5px rgba(15,14,37,.1)); }
+.pin-dot { display: none; position: absolute; left: 0; top: 0; width: 24px; height: 24px; box-sizing: border-box; border-radius: var(--spiro-radius-pill); border: 2px solid var(--spiro-bg-white, #fff); background: var(--pin); place-items: center; box-shadow: 0 4px 3px rgba(15,14,37,.08), 0 10px 7.5px rgba(15,14,37,.1); } /* box-shadow, not filter: Safari draws filters at 1x on some layers */
 .pin-dot::after { content: ""; width: 14px; height: 14px; background: #fff; -webkit-mask: var(--pin-glyph) center / contain no-repeat; mask: var(--pin-glyph) center / contain no-repeat; }
 .pin-icon .pin-dot { transform: scale(.8113); transform-origin: 0 0; } /* Home map is drawn at 81% */
-[data-cat]:not([data-cat="swap"]) .pin-dot { display: grid; }
-[data-cat]:not([data-cat="swap"]) .pin-icon > img, [data-cat]:not([data-cat="swap"]) .fpin > img, [data-cat]:not([data-cat="swap"]) .fpin-icon > img { visibility: hidden; }
+[data-cat] .pin-dot { display: grid; } /* every small pin is CSS (2026-12-11): Safari draws SVG images that hold SVG filters at 1x, so the swap SVG pin blurred */
+[data-cat="swap"] .pin-dot { box-shadow: var(--spiro-shadow-lg); } /* swap pin as in Figma fpin-named: 24 px with a 2 px white ring inside, shadow-lg */
+[data-cat] .pin-icon > img, [data-cat] .fpin > img, [data-cat] .fpin-icon > img { visibility: hidden; }
 .fpin-label, .pin-label { background: var(--pin-label-bg); color: var(--pin-label-fg); }
 .map .pin, .fpin, .fpin-named { transition: opacity .3s var(--ease-soft); }
 .is-switching .pin, .is-switching .fpin, .is-switching .fpin-named { opacity: 0; }

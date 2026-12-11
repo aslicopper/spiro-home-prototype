@@ -676,7 +676,7 @@
       const el = document.createElement('span');
       el.hidden = true;
       pinBox.append(el);
-      const a = lottie.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: false, path: `assets/lottie/pin-${key}.json?v=3` }); // v3: vector heads, ring inside (2026-12-11)
+      const a = lottie.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: false, path: `assets/lottie/pin-${key}.json?v=4` }); // v3: vector heads, ring inside; v4: heads without SVG filter, sharp in Safari (2026-12-11)
       a.el = el;
       pinAnims[key] = a;
     }
