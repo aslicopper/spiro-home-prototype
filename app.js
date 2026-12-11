@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.mbike, .mbike-all, #mybk-back, .offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
+  const PRESSABLE = '.bdx-show, .mbike, .mbike-all, #mybk-back, .offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -162,9 +162,7 @@
   });
 
   // ---- Bike details placeholder: the hero bike and the bike footer open it, in every state ----
-  const bd = $('#bike-details');
-  const openBike = () => { bd.querySelector('.bd-scroll').scrollTop = 0; bd.classList.add('is-on'); bd.setAttribute('aria-hidden', 'false'); };
-  $('#bd-back').addEventListener('click', () => { bd.classList.remove('is-on'); bd.setAttribute('aria-hidden', 'true'); });
+  const openBike = () => openBikeDetails('KMGL413G'); // the bike on Home
   $('#bike-hit').addEventListener('click', openBike);
   // Back online (C3 7649:73459): stats return at once, the toast turns green, then tucks behind the panel.
   let tuckTimer;
@@ -389,7 +387,7 @@
     }
     if (e.target.closest('#more-profile, #more-avatar')) return say('Profile opens here (next round)');
     const bk = e.target.closest('.mbike');
-    if (bk) return say(`${bk.dataset.plate} details open here (next round)`);
+    if (bk) return openBikeDetails(bk.dataset.plate);
     if (e.target.closest('#mbike-all')) return openMyBikes();
   });
   // My vehicles: More/Bike row list (Y2). Plan figures are placeholders. The first bike is the one on Home.
@@ -416,7 +414,41 @@
   function openMyBikes() { myBikes.querySelector('.mybk-scroll').scrollTop = 0; myBikes.classList.add('is-on'); myBikes.setAttribute('aria-hidden', 'false'); }
   function closeMyBikes() { myBikes.classList.remove('is-on'); myBikes.setAttribute('aria-hidden', 'true'); }
   $('#mybk-back').addEventListener('click', closeMyBikes);
-  myBikes.addEventListener('click', e => { const bk = e.target.closest('.mbike'); if (bk) say(`${bk.dataset.plate} details open here (next round)`); });
+  myBikes.addEventListener('click', e => { const bk = e.target.closest('.mbike'); if (bk) openBikeDetails(bk.dataset.plate); });
+
+  // ---- Bike details (More Y9 / Y10): one page for any bike. The bike on Home (KMGL413G) has no button;
+  //      every other bike shows "Show on Home" (a toast for now: switching Home is still an exploration).
+  //      Plan figures are placeholders from the More page brief (2026-12-11).
+  const BIKE_INFO = {
+    KMGL413G: { colour: 'green', next: '15 Dec 2026', paid: 32, from: 'Dec 2028' },
+    KMGL789X: { colour: 'blue', next: 'Overdue since 8 Dec', overdue: true, paid: 12, from: 'Apr 2029' },
+    KMGL233G: { colour: 'red', next: '16 Dec 2026', paid: 20, from: 'Jun 2028' },
+    KMGL423G: { colour: 'yellow', next: '17 Dec 2026', paid: 20, from: 'Jun 2028' },
+    KMGL812G: { colour: 'black', next: '18 Dec 2026', paid: 20, from: 'Jun 2028' },
+  };
+  const bdPage = $('#bike-details'), bdScroll = $('#bd-scroll');
+  const kv = (k, v, cls = '') => `<div class="bdx-row body-16"><span>${k}</span><b class="${cls}">${v}</b></div>`;
+  $('#bd-stats').innerHTML = statsHTML(BIKES.parked);
+  function openBikeDetails(plate) {
+    const b = BIKE_INFO[plate] || BIKE_INFO.KMGL413G, onHome = plate === 'KMGL413G';
+    $('#bd-plate').textContent = plate;
+    const img = $('#bd-bike');
+    img.src = onHome ? 'assets/bike.png' : `assets/more/bikes/${b.colour}.png?v=2`;
+    img.classList.toggle('is-scaled', !onHome); // 332 renders, framed at 1.10 like Hero/Bike visual
+    $('#bd-plan').innerHTML = kv('Plan', 'Weekly · KES 1,450') + kv('Next payment', b.next, b.overdue ? 'is-overdue' : '') +
+      kv('Paid so far', `${b.paid} of 104 weeks`) + kv('Bike is yours from', b.from);
+    $('#bd-spec').innerHTML = kv('Registration No', plate) + kv('Model', 'Ekon 450m') + kv('Odometer', '5427km') +
+      kv('Battery Health', 'Good') + kv('Chassis No', '1234567890') + kv('Battery No', '123456789098765');
+    $('#bd-show').hidden = onHome;
+    $('#bd-show').dataset.plate = plate;
+    bdScroll.scrollTop = 0;
+    bdPage.classList.remove('is-scrolled');
+    bdPage.classList.add('is-on');
+    bdPage.setAttribute('aria-hidden', 'false');
+  }
+  $('#bd-back').addEventListener('click', () => { bdPage.classList.remove('is-on'); bdPage.setAttribute('aria-hidden', 'true'); });
+  $('#bd-show').addEventListener('click', e => say(`${e.currentTarget.dataset.plate} will show on Home (next round)`));
+  bdScroll.addEventListener('scroll', () => bdPage.classList.toggle('is-scrolled', bdScroll.scrollTop > 4), { passive: true });
   $$('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.tab !== 'more') closeMyBikes(); }));
 
   // Scrolled=true while scrolling down past the hero; expands on scroll up or near the top.
