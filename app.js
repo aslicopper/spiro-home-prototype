@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.bdx-cta, .bdx-pay, .bdx-switch, .pay-opt, .pay-go, .pay-cc, .mbike, .mbike-all, #mybk-back, .offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
+  const PRESSABLE = '.ostrip, .bdx-cta, .bdx-pay, .bdx-switch, .pay-opt, .pay-go, .pay-cc, .mbike, .mbike-all, #mybk-back, .offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -77,9 +77,16 @@
   const cards = $$('.offer-card', track);
   const offerPager = railPager(track, $('#pager'));
   // Home/Offer carousel (6418:19973): Offers=1 is one hero card (335 x 335), Offers=2/3 compact cards that peek
+  // Offer strip (8186:20962): its own feed section below Needs attention / For you / Nearby, or off (default).
+  // While it shows, For you leaves Postpaid out (S1-S3 show Refer and Spares).
+  const oStrip = $('#offer-strip');
+  const STRIP_AFTER = { attention: '#attention-section', foryou: '.section-foryou', nearby: '.section-nearby' };
   function renderOffers() {
+    const at = STRIP_AFTER[settings.offerStrip];
+    oStrip.hidden = !at;
+    if (at) $(at).after(oStrip);
     const n = +settings.offers;
-    track.replaceChildren(...cards.slice(0, n));
+    track.replaceChildren(...cards.filter(c => !(at && c.dataset.offer === 'postpaid')).slice(0, n));
     track.parentElement.classList.toggle('is-hero', n === 1);
     offerPager.refresh();
   }
@@ -93,6 +100,7 @@
     attention: { battery: false, bill: false, service: false },
     stripOn: 'off', // Bottom strip removed from Home (2026-12-10); kept as a backup behind this setting
     strip: { booked: false, rate: false, code: false, ready: false, offer: false },
+    offerStrip: 'off', // Offer strip slot: off / attention / foryou / nearby (2026-12-15)
     appOpen: 'none', // a sheet over Home after the app opens (F1 rate swap, F2 rate service, F3 offer)
   };
   const KEY = 'spiro-home-proto-settings-v2'; // v2 (2026-12-03): clean default, older saved choices are dropped
@@ -290,7 +298,7 @@
   function renderHome() { renderVehicle(); renderAttention(); renderOffers(); renderStrip(); }
 
   const offerNames = { refer: 'Refer & Earn', postpaid: 'Spiro Postpaid', spares: 'Spares Store' };
-  cards.forEach(c => c.addEventListener('click', e => { e.preventDefault(); say(`${offerNames[c.dataset.offer]} opens here (next round)`); }));
+  [...cards, $('.ostrip', oStrip)].forEach(c => c.addEventListener('click', e => { e.preventDefault(); say(`${offerNames[c.dataset.offer]} opens here (next round)`); }));
 
   // ---- Nearby category chips: pins (Map/Pin Type), the nearest place and View all follow the chip (N1 6119:16341) ----
   const NEARBY = {
@@ -1046,6 +1054,9 @@
     { title: 'Bike connection', type: 'seg', key: 'connection', note: 'Offline adds the toast. Offline to Online plays Back online', options: [['online', 'Online'], ['soft', 'Offline'], ['hard', 'Hard offline']] },
     { title: 'Replay', type: 'action', items: [['backonline', 'Bike comes back online', 'Offline toast, then the green Back online toast tucks in']] },
     { title: 'For you offers', type: 'seg', key: 'offers', note: 'One offer shows the hero card', options: [['1', '1 · hero'], ['2', '2'], ['3', '3']] },
+    { title: 'Offer strip', type: 'radio', key: 'offerStrip', note: 'Postpaid as a strip; For you drops it', options: [
+      ['off', 'Off', 'Default · Home as it is'], ['attention', 'Under Needs attention', 'S1 8186:27451'],
+      ['foryou', 'Under For you', 'S2 8186:27738'], ['nearby', 'Under Nearby', 'S3 8186:28013']] },
     { title: 'Needs attention', type: 'toggles', key: 'attention', note: 'Hidden when all are off',
       items: ATTENTION.map(a => [a.key, a.title, a.detail]) },
     { title: 'Bottom strip (backup)', type: 'seg', key: 'stripOn', note: 'Removed from Home 2026-12-10', options: [['off', 'Off'], ['on', 'On']] },

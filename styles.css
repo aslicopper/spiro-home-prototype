@@ -206,7 +206,7 @@ html, body { overflow: hidden; }
 
 /* ---------- Pressed states: soft scale 0.98 + bg/subtle on light surfaces ----------
    Press in fast (.15s), let go slowly (.45s) so the release feels soft. */
-.offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .fsearch,
+.offer-card, .ostrip, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .fsearch,
 .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back {
   transition: transform .45s var(--ease-soft), background-color .4s var(--ease-soft), color .3s, border-color .3s, filter .4s var(--ease-soft), opacity .4s var(--ease-soft);
 }
@@ -215,7 +215,7 @@ html, body { overflow: hidden; }
 .view-all.is-pressed, .product.is-pressed, .wallet-chip.is-pressed,
 .chip:not(.is-selected).is-pressed, .att-card:not(.is-danger).is-pressed, .station-card.is-pressed, .topic.is-pressed, .tickets-chip.is-pressed,
 .fcat.is-pressed, .fhist.is-pressed, .fh-row.is-pressed, .sv-cta:not(.is-dark).is-pressed { background: var(--spiro-bg-subtle); }
-.offer-card.is-pressed { filter: brightness(.96); }
+.offer-card.is-pressed, .ostrip.is-pressed { filter: brightness(.96); }
 .tab.is-pressed .ico { transform: scale(.9); transition-duration: .15s; }
 
 /* Scrolled tab bar also narrows: 64 per tab, centred (our choice; Figma Scrolled=true is full width) */
@@ -973,3 +973,12 @@ html, body { overflow: hidden; }
 .pay-num:focus { box-shadow: inset 0 0 0 1.5px var(--spiro-fg-default); }
 .pay-help { margin-top: -4px; color: var(--spiro-fg-subtle); }
 .pay-go { height: 50px; border-radius: var(--spiro-radius-pill); background: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); }
+
+/* Home/Offer card Size=strip (8186:20962, from Pay Later 6516:11944). 335 wide, hugs: 76 with one subtitle line, 93 with two.
+   Offer tone fill, radius 16, no border or shadow. Thumb 52, radius 12, art 80 wide at -14, -8. */
+.section-ostrip[hidden] { display: none; }
+.ostrip { width: 335px; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--spiro-radius-16); background: var(--tone); color: var(--spiro-fg-default); }
+.ostrip-thumb { position: relative; flex: 0 0 52px; height: 52px; border-radius: var(--spiro-radius-12); overflow: hidden; }
+.ostrip-thumb img { position: absolute; left: -14px; top: -8px; width: 80px; height: auto; max-width: none; }
+.ostrip .offer-copy > * { display: block; }
+.ostrip-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }

@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="assets/app-icon.png">
 <meta name="robots" content="noindex, nofollow">
 <title>Spiro Home Prototype</title>
-<link rel="stylesheet" href="tokens.css?v=h41">
-<link rel="stylesheet" href="styles.css?v=h41">
+<link rel="stylesheet" href="tokens.css?v=h42">
+<link rel="stylesheet" href="styles.css?v=h42">
 <!-- nairobi-map: MapLibre (as the website map) + live map -->
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
 <link rel="stylesheet" href="map.css?v=m13">
@@ -71,6 +71,17 @@
       <section class="section section-attention" id="attention-section">
         <div class="attention-rail" id="attention"></div>
         <div class="pager pager-inline" id="att-pager" role="tablist" aria-label="Needs attention"></div>
+      </section>
+
+      <!-- Home/Offer card Size=strip (8186:20962): a feed section of its own, no header. Its slot is set in the
+           settings menu (under Needs attention / For you / Nearby, or off); app.js moves it. While it shows, For you
+           drops Postpaid. -->
+      <section class="section section-ostrip" id="offer-strip" hidden>
+        <a class="ostrip" style="--tone:#CFF1EA" href="#" data-offer="postpaid">
+          <span class="ostrip-thumb"><img src="assets/offer-postpaid.png" alt=""></span>
+          <span class="offer-copy"><span class="heading-16">Spiro Postpaid</span><span class="body-14 muted ostrip-sub">Ride all day, pay for your swaps at night</span></span>
+          <span class="offer-arrow"><img src="assets/arrow-right.svg" width="16" height="16" alt=""></span>
+        </a>
       </section>
 
       <!-- For you -->
@@ -458,6 +469,6 @@
 <script src="data/nairobi-stations.js?v=m1"></script>
 <script src="map.js?v=m13"></script>
 <!-- /nairobi-map -->
-<script src="app.js?v=h41"></script>
+<script src="app.js?v=h42"></script>
 </body>
 </html>
