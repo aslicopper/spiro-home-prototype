@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.bdx-show, .mbike, .mbike-all, #mybk-back, .offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
+  const PRESSABLE = '.bdx-cta, .bdx-pay, .bdx-switch, .pay-opt, .pay-go, .pay-cc, .mbike, .mbike-all, #mybk-back, .offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -420,11 +420,11 @@
   //      every other bike shows "Show on Home" (a toast for now: switching Home is still an exploration).
   //      Plan figures are placeholders from the More page brief (2026-12-11).
   const BIKE_INFO = {
-    KMGL413G: { colour: 'green', next: '15 Dec 2026', paid: 32, from: 'Dec 2028' },
-    KMGL789X: { colour: 'blue', next: 'Overdue since 8 Dec', overdue: true, paid: 12, from: 'Apr 2029' },
-    KMGL233G: { colour: 'red', next: '16 Dec 2026', paid: 20, from: 'Jun 2028' },
-    KMGL423G: { colour: 'yellow', next: '17 Dec 2026', paid: 20, from: 'Jun 2028' },
-    KMGL812G: { colour: 'black', next: '18 Dec 2026', paid: 20, from: 'Jun 2028' },
+    KMGL413G: { colour: 'green', due: '15 Dec 2026', paid: 32, from: 'Dec 2028' },
+    KMGL789X: { colour: 'blue', due: '8 Dec 2026', overdue: true, paid: 12, from: 'Apr 2029' },
+    KMGL233G: { colour: 'red', due: '16 Dec 2026', paid: 20, from: 'Jun 2028' },
+    KMGL423G: { colour: 'yellow', due: '17 Dec 2026', paid: 20, from: 'Jun 2028' },
+    KMGL812G: { colour: 'black', due: '18 Dec 2026', paid: 20, from: 'Jun 2028' },
   };
   const bdPage = $('#bike-details'), bdScroll = $('#bd-scroll');
   const kv = (k, v, cls = '') => `<div class="bdx-row body-16"><span>${k}</span><b class="${cls}">${v}</b></div>`;
@@ -435,20 +435,26 @@
     const img = $('#bd-bike');
     img.src = onHome ? 'assets/bike.png' : `assets/more/bikes/${b.colour}.png?v=2`;
     img.classList.toggle('is-scaled', !onHome); // 332 renders, framed at 1.10 like Hero/Bike visual
-    $('#bd-plan').innerHTML = kv('Plan', 'Weekly · KES 1,450') + kv('Next payment', b.next, b.overdue ? 'is-overdue' : '') +
-      kv('Paid so far', `${b.paid} of 104 weeks`) + kv('Bike is yours from', b.from);
+    $('#bd-rent').classList.toggle('is-overdue', !!b.overdue);
+    $('#bd-weeks').textContent = `${b.paid} weeks`;
+    $('#bd-bar').style.width = `${(b.paid / 104 * 100).toFixed(2)}%`;
+    $('#bd-from').textContent = `Bike is yours from ${b.from}`;
+    $('#bd-due').textContent = b.due;
     $('#bd-spec').innerHTML = kv('Registration No', plate) + kv('Model', 'Ekon 450m') + kv('Odometer', '5427km') +
       kv('Battery Health', 'Good') + kv('Chassis No', '1234567890') + kv('Battery No', '123456789098765');
-    $('#bd-show').hidden = onHome;
-    $('#bd-show').dataset.plate = plate;
+    const show = $('#bd-show');
+    show.classList.toggle('is-home', onHome); // the bike on Home: "Showing on Home", not tappable
+    show.disabled = onHome;
+    $('#bd-show-label').textContent = onHome ? 'Showing on Home' : 'Show on Home';
+    show.dataset.plate = plate;
     bdScroll.scrollTop = 0;
-    bdPage.classList.remove('is-scrolled');
     bdPage.classList.add('is-on');
     bdPage.setAttribute('aria-hidden', 'false');
   }
   $('#bd-back').addEventListener('click', () => { bdPage.classList.remove('is-on'); bdPage.setAttribute('aria-hidden', 'true'); });
   $('#bd-show').addEventListener('click', e => say(`${e.currentTarget.dataset.plate} will show on Home (next round)`));
-  bdScroll.addEventListener('scroll', () => bdPage.classList.toggle('is-scrolled', bdScroll.scrollTop > 4), { passive: true });
+  $('#bd-switch').addEventListener('click', () => say('Bike switcher opens here (next round)'));
+  $('#bd-pay').addEventListener('click', () => showAppOpen('pay'));
   $$('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.tab !== 'more') closeMyBikes(); }));
 
   // Scrolled=true while scrolling down past the hero; expands on scroll up or near the top.
@@ -1148,13 +1154,37 @@
     rate: { icon: 'icon-swap-24.svg', title: 'How was your swap?', sub: 'Ngara Swap Station · today, 09:12' },
     service: { icon: 'wrench-filled.svg', title: 'How was the service?', sub: 'Stima Plaza Service Centre · 26 Mar 2026' },
   };
+  // Rental dues sheet (More Y11 7898:27229): Pay Later's D6 clear-dues sheet. Wallet KES 50 ticked, M-PESA picked.
+  const PAY_HTML = `
+      <div class="pay">
+        <div class="pay-head">
+          <div><p class="pay-title heading-24"><span>Rental dues</span><span>KES 1,450</span></p>
+          <button class="pay-break body-16" data-pay="break">View breakdown <i></i></button></div>
+          <div class="pay-div"></div>
+        </div>
+        <button class="pay-opt is-on" data-pay="wallet"><img src="assets/wallet.svg" alt=""><span class="pay-opt-text"><span class="button-16">Use wallet balance</span><span class="body-14">KES 50</span></span><span class="pay-box"></span></button>
+        <div class="pay-group"><p class="heading-16">Payment Method</p>
+          <div class="pay-opts">
+            <button class="pay-opt is-on" data-pay="method" data-name="M-PESA" data-help="M-Pesa"><img src="assets/pay-mpesa.png" alt=""><span class="pay-opt-text"><span class="button-16">M-PESA</span></span><span class="pay-radio"></span></button>
+            <button class="pay-opt" data-pay="method" data-name="Airtel Money" data-help="Airtel Money"><img src="assets/pay-airtel.svg" alt=""><span class="pay-opt-text"><span class="button-16">Airtel Money</span></span><span class="pay-radio"></span></button>
+          </div>
+        </div>
+        <div class="pay-group"><p class="heading-16">Enter Mobile Number</p>
+          <div class="pay-phone"><button class="pay-cc heading-16" data-pay="cc"><span class="flag">🇰🇪</span>+254<i></i></button><input class="pay-num heading-16" type="tel" inputmode="tel" value="1234 678901" aria-label="Mobile number"></div>
+          <p class="pay-help body-12">Enter the mobile number linked to your <span id="pay-help">M-Pesa</span> account</p>
+        </div>
+        <button class="pay-go button-18" data-pay="go">Pay KES 1,400</button>
+      </div>`;
   let aKind = null;
   function showAppOpen(kind) {
     aKind = kind;
     const r = RATE[kind];
-    aSheet.setAttribute('aria-label', r ? r.title : 'Offer');
-    aSheet.classList.toggle('is-offer', !r);
-    aSheet.innerHTML = X + (r ? `
+    const pay = kind === 'pay';
+    aopen.classList.toggle('is-pay', pay);
+    aSheet.classList.toggle('is-pay', pay);
+    aSheet.setAttribute('aria-label', pay ? 'Rental dues' : r ? r.title : 'Offer');
+    aSheet.classList.toggle('is-offer', !r && !pay);
+    aSheet.innerHTML = X + (pay ? PAY_HTML : r ? `
       <div class="ao-rate">
         <span class="ao-ic"><span style="--icon:url(assets/${r.icon})"></span></span>
         <div class="ao-text"><p class="heading-18">${r.title}</p><p class="body-14">${r.sub}</p></div>
@@ -1188,6 +1218,16 @@
       return;
     }
     if (e.target.closest('.ao-cta')) { say('Refer flow opens here (next round)'); closeAppOpen(false); return; }
+    const pb = e.target.closest('[data-pay]');
+    if (pb) {
+      const k = pb.dataset.pay;
+      if (k === 'wallet') { pb.classList.toggle('is-on'); $('.pay-go', aSheet).textContent = `Pay KES ${pb.classList.contains('is-on') ? '1,400' : '1,450'}`; }
+      if (k === 'method') { $$('[data-pay="method"]', aSheet).forEach(o => o.classList.toggle('is-on', o === pb)); $('#pay-help').textContent = pb.dataset.help; }
+      if (k === 'break') say('Breakdown opens here (next round)');
+      if (k === 'cc') say('Country codes open here (next round)');
+      if (k === 'go') say(`Payment opens ${$('[data-pay="method"].is-on', aSheet).dataset.name} here (next round)`);
+      return;
+    }
     if (e.target.closest('[data-aopen-close]')) closeAppOpen(true);
   });
 

@@ -893,18 +893,24 @@ html, body { overflow: hidden; }
 .mybk-title .heading-24 { min-height: 32px; color: var(--spiro-fg-default); } /* Figma text box 32 */
 .mybk-title .body-14 { color: var(--spiro-fg-muted); }
 
-/* Bike details, More Y9 7634:34300 / Y10 7634:34658 (2026-12-11). Pushed page over the tab bar; scrolls under a fixed,
-   transparent header that takes bg/canvas once scrolled. Hero = Home's hero, platform with Stats only, bottom at Figma 435. */
-.bdx-head { position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: calc(var(--sat) + 64px); transition: background-color .3s var(--ease-soft), box-shadow .3s var(--ease-soft); }
-.bdx.is-scrolled .bdx-head { background: var(--spiro-bg-canvas); box-shadow: inset 0 -1px 0 var(--spiro-border-subtle); }
-.bdx-back { position: absolute; left: 8px; top: calc(var(--sat) + 12px); width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--spiro-radius-pill); }
-.bdx-back img { width: 24px; height: 24px; }
-.bdx-title { position: absolute; left: 40px; right: 16px; top: calc(var(--sat) + 20px); display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--spiro-fg-subtle); pointer-events: none; }
-.bdx-title i { width: 4px; height: 4px; border-radius: 50%; background: var(--spiro-fg-subtle); }
+/* Bike details, More Y9 7634:34300 / Y10 7634:34658, round 4 (2026-12-15). Pushed page over the tab bar. Round back
+   button and the bike switcher pill float at Figma y 52 over the page as it scrolls. Hero = Home's hero moved down 40:
+   backdrop 0-527, bike at 82, platform 313-531 (Stats, then the service-state CTA 16 below); cards from 553. */
+.display-30 { font: 600 30px/36px "Clash Grotesk", "DM Sans", sans-serif; letter-spacing: -0.02em; }
+.bdx-head { position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 0; }
+.bdx-back { position: absolute; left: 16px; top: calc(var(--sat) + 8px); }
+.bdx-switch { position: absolute; left: 50%; top: calc(var(--sat) + 8px); transform: translateX(-50%); }
+.bdx-switch.is-pressed { transform: translateX(-50%) scale(.98); }
 .bdx-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; }
 .bdx-scroll::-webkit-scrollbar { display: none; }
-.bdx-hero { height: calc(var(--sat) + 403px); pointer-events: none; }
-.bdx-hero .platform { bottom: 12px; }
+.bdx-hero { height: calc(var(--sat) + 509px); }
+.bdx-hero .hero-bg { height: calc(var(--sat) + 483px); pointer-events: none; }
+.bdx-hero .platform { bottom: 22px; }
+.bdx-hero .platform > .bike { pointer-events: none; }
+.bdx-cta { width: calc(100% - 2px); margin: 16px 1px 0; /* Figma 300 wide, 16 in from the panel edge */display: flex; align-items: center; justify-content: center; gap: 8px; }
+.bdx-check { display: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: url(assets/check-16.svg) center / contain no-repeat; mask: url(assets/check-16.svg) center / contain no-repeat; }
+.bdx-cta.is-home { background: var(--spiro-success-bg); border-color: transparent; color: var(--spiro-success-fg); pointer-events: none; }
+.bdx-cta.is-home .bdx-check { display: block; }
 .bdx-body { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 0 20px calc(var(--sab) + 22px) 21px; }
 .bdx-card { background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); border-radius: var(--spiro-radius-12); padding: 12px; }
 .bdx-pair { display: grid; grid-template-columns: 161px 161px; gap: 12px; }
@@ -915,8 +921,55 @@ html, body { overflow: hidden; }
 .bdx-good img { transform: rotate(180deg); } /* icon/alert-circle turned 180, an "i", as in Figma and the Home gauge */
 .bdx-sub { color: var(--spiro-fg-subtle); }
 .bdx-kv { display: flex; flex-direction: column; gap: 12px; }
-.bdx-row { display: flex; justify-content: space-between; gap: 18px; height: 24px; color: var(--spiro-fg-subtle); white-space: nowrap; }
+.bdx-row { display: flex; justify-content: space-between; align-items: center; gap: 18px; height: 24px; color: var(--spiro-fg-subtle); white-space: nowrap; }
 .bdx-row b { font-weight: inherit; color: var(--spiro-fg-default); }
-.bdx-row b.is-overdue { color: var(--spiro-danger-fg); }
-.bdx-show { margin-top: 8px; height: 50px; border-radius: var(--spiro-radius-pill); background: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); }
-.bdx-show[hidden] { display: none; }
+.bdx-row b.heading-16 { font-weight: 600; }
+/* Bike rental card */
+.bdx-rent { display: flex; flex-direction: column; gap: 16px; padding: 20px 16px; background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-default); border-radius: var(--spiro-radius-16); }
+.bdx-rent.is-overdue { border-color: var(--spiro-danger-default); }
+.bdx-own { display: flex; flex-direction: column; gap: 8px; color: var(--spiro-fg-subtle); }
+.bdx-lab { height: 24px; display: flex; align-items: center; justify-content: space-between; }
+.bdx-tag { display: none; padding: 3px 8px; border-radius: var(--spiro-radius-pill); background: var(--spiro-danger-bg); color: var(--spiro-danger-fg); }
+.bdx-rent.is-overdue .bdx-tag { display: block; }
+.bdx-weeks { display: flex; flex-direction: column; gap: 4px; }
+.bdx-amt { height: 36px; display: flex; align-items: baseline; gap: 6px; }
+.bdx-amt .display-30 { color: var(--spiro-fg-default); }
+.bdx-bar { height: 6px; border-radius: 3px; background: var(--spiro-bg-subtle); overflow: hidden; }
+.bdx-bar i { display: block; height: 100%; border-radius: 3px; background: var(--spiro-bg-inverse); }
+.bdx-div { height: 1px; background: var(--spiro-border-default); }
+.bdx-due { display: flex; flex-direction: column; gap: 8px; }
+.bdx-rent.is-overdue .bdx-due b { color: var(--spiro-danger-fg); }
+/* Rental dues sheet (Y11 7898:27229, Pay Later D6 4078:13946) on the app-open sheet layer */
+.aopen.is-pay { z-index: 8; }
+.aopen.is-pay.is-on > .xscrim { opacity: .7; }
+.aopen-sheet.is-pay { border-radius: 20px 20px 0 0; } /* Figma 20, no radius token at 20 */
+.aopen-sheet.is-pay .sheet-x { top: -54px; width: 38px; height: 38px; margin-left: -19px; background: var(--spiro-bg-black); box-shadow: none; }
+.aopen-sheet.is-pay .sheet-x img { display: none; }
+.aopen-sheet.is-pay .sheet-x::after { content: ""; width: 24px; height: 24px; background: var(--spiro-bg-white); -webkit-mask: url(assets/x.svg) center / 24px no-repeat; mask: url(assets/x.svg) center / 24px no-repeat; }
+.pay { display: flex; flex-direction: column; gap: 24px; padding: 20px 20px calc(var(--sab) + 16px); color: var(--spiro-fg-default); }
+.pay-head { display: flex; flex-direction: column; gap: 16px; }
+.pay-title { display: flex; justify-content: space-between; }
+.pay-break { align-self: flex-start; display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--spiro-fg-subtle); }
+.pay-break i { width: 16px; height: 16px; transform: rotate(90deg); background: currentColor; -webkit-mask: url(assets/chev-right-16.svg) center / contain no-repeat; mask: url(assets/chev-right-16.svg) center / contain no-repeat; }
+.pay-div { height: 1px; background: var(--spiro-border-default); }
+.pay-opt { width: 100%; height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-radius: var(--spiro-radius-8); background: var(--spiro-bg-contrast); box-shadow: inset 0 0 0 1.5px var(--spiro-border-default); text-align: left; color: var(--spiro-fg-default); }
+.pay-opt.is-on:not([data-pay="wallet"]) { background: var(--spiro-bg-canvas); box-shadow: inset 0 0 0 1.5px var(--spiro-fg-default); } /* the wallet row keeps its look; only the box fills */
+.pay-opt > img { flex: none; width: 28px; height: 28px; }
+.pay-opt-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.pay-opt-text .body-14 { color: var(--spiro-fg-subtle); }
+.pay-box { flex: none; width: 18px; height: 18px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--spiro-border-strong); display: grid; place-items: center; }
+.pay-box::after { content: ""; width: 14px; height: 14px; background: var(--spiro-fg-on-accent); -webkit-mask: url(assets/check-16.svg) center / contain no-repeat; mask: url(assets/check-16.svg) center / contain no-repeat; opacity: 0; }
+.pay-opt.is-on .pay-box { background: var(--spiro-bg-default); box-shadow: none; }
+.pay-opt.is-on .pay-box::after { opacity: 1; }
+.pay-radio { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--spiro-border-strong); }
+.pay-opt.is-on .pay-radio { box-shadow: inset 0 0 0 5px var(--spiro-fg-default); }
+.pay-group { display: flex; flex-direction: column; gap: 12px; }
+.pay-opts { display: flex; flex-direction: column; gap: 8px; }
+.pay-phone { display: flex; gap: 8px; }
+.pay-cc { flex: none; width: 98px; height: 50px; padding: 0 8px; display: flex; align-items: center; gap: 4px; border-radius: var(--spiro-radius-8); background: var(--spiro-bg-contrast); box-shadow: inset 0 0 0 1.5px var(--spiro-border-default); color: var(--spiro-fg-default); }
+.pay-cc .flag { font-size: 20px; line-height: 1; }
+.pay-cc i { width: 18px; height: 18px; margin-left: auto; transform: rotate(90deg); background: currentColor; -webkit-mask: url(assets/chev-right-16.svg) center / contain no-repeat; mask: url(assets/chev-right-16.svg) center / contain no-repeat; }
+.pay-num { flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 0; border-radius: var(--spiro-radius-8); background: var(--spiro-bg-contrast); box-shadow: inset 0 0 0 1.5px var(--spiro-border-default); color: var(--spiro-fg-default); outline: none; }
+.pay-num:focus { box-shadow: inset 0 0 0 1.5px var(--spiro-fg-default); }
+.pay-help { margin-top: -4px; color: var(--spiro-fg-subtle); }
+.pay-go { height: 50px; border-radius: var(--spiro-radius-pill); background: var(--spiro-bg-inverse); color: var(--spiro-fg-on-inverse); }
