@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="assets/app-icon.png">
 <meta name="robots" content="noindex, nofollow">
 <title>Spiro Home Prototype</title>
-<link rel="stylesheet" href="tokens.css?v=h42">
-<link rel="stylesheet" href="styles.css?v=h42">
+<link rel="stylesheet" href="tokens.css?v=h43">
+<link rel="stylesheet" href="styles.css?v=h43">
 <!-- nairobi-map: MapLibre (as the website map) + live map -->
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
 <link rel="stylesheet" href="map.css?v=m13">
@@ -183,6 +183,8 @@
       <button class="wallet-chip button-16" aria-label="Wallet balance KES 229">
         <img src="assets/wallet.svg" width="18" height="18" alt="">KES 229
       </button>
+      <!-- Bottom nav "Wallet tab" (W1 8361:22974): a round More button takes the chip's place -->
+      <button class="top-more" id="top-more" aria-label="More"><img src="assets/menu.svg" width="20" height="20" alt=""></button>
     </div>
   </header>
 
@@ -295,6 +297,8 @@
       <button class="tab" data-tab="find" data-icon="assets/map-pin.svg" data-active-icon="assets/map-pin-filled.svg"><span class="ico" style="--icon:url(assets/map-pin.svg)"></span><span class="tab-label">Find us</span></button>
       <button class="tab" data-tab="support" data-icon="assets/support.svg" data-active-icon="assets/support-filled.svg"><span class="ico" style="--icon:url(assets/support.svg)"></span><span class="tab-label">Support</span></button>
       <button class="tab" data-tab="more" data-icon="assets/menu.svg" data-active-icon="assets/menu-filled.svg"><span class="ico" style="--icon:url(assets/menu.svg)"></span><span class="tab-label">More</span></button>
+      <!-- W1: Tab 4 is Wallet, labelled with the balance (Icon/wallet 4687:7618, outline when active too) -->
+      <button class="tab tab-wallet" data-tab="wallet" data-icon="assets/wallet-tab.svg"><span class="ico" style="--icon:url(assets/wallet-tab.svg)"></span><span class="tab-label" id="tab-balance">KES 229</span></button>
     </div>
   </nav>
   <!-- M3 · Find us — station selected: Station detail (6467:31118). Above the tab bar, which hides. -->
@@ -469,6 +473,6 @@
 <script src="data/nairobi-stations.js?v=m1"></script>
 <script src="map.js?v=m13"></script>
 <!-- /nairobi-map -->
-<script src="app.js?v=h42"></script>
+<script src="app.js?v=h43"></script>
 </body>
 </html>

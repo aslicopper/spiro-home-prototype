@@ -23,7 +23,7 @@
   desktopPreview.addEventListener('change', fit);
 
   // ---- Pressed state: .is-pressed while a finger is down; cleared when the press turns into a scroll ----
-  const PRESSABLE = '.ostrip, .bdx-cta, .bdx-pay, .bdx-switch, .pay-opt, .pay-go, .pay-cc, .mbike, .mbike-all, #mybk-back, .offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
+  const PRESSABLE = '#top-more, .ostrip, .bdx-cta, .bdx-pay, .bdx-switch, .pay-opt, .pay-go, .pay-cc, .mbike, .mbike-all, #mybk-back, .offer-card, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .tab, .bike-hit, .hfoot, .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back, .mrow, .mbike-show, .more-avatar, .more-hi, .chat-back, .chat-end, .creply, .cbub-go, .ctk-btn, .ccentre, .fd-go, .fd-heart, .csheet-x, .cmap-back, .ctopic, .ccontinue, .chat-send, .cstar, .bd-back';
   let pressed = null;
   const release = () => { if (pressed) pressed.classList.remove('is-pressed'); pressed = null; };
   document.addEventListener('pointerdown', e => {
@@ -100,6 +100,7 @@
     attention: { battery: false, bill: false, service: false },
     stripOn: 'off', // Bottom strip removed from Home (2026-12-10); kept as a backup behind this setting
     strip: { booked: false, rate: false, code: false, ready: false, offer: false },
+    nav: 'now', // Bottom nav: now / wallet (W1, 2026-12-18)
     offerStrip: 'off', // Offer strip slot: off / attention / foryou / nearby (2026-12-15)
     appOpen: 'none', // a sheet over Home after the app opens (F1 rate swap, F2 rate service, F3 offer)
   };
@@ -295,7 +296,7 @@
     say(`${card.dataset.msg} (next round)`);
   });
 
-  function renderHome() { renderVehicle(); renderAttention(); renderOffers(); renderStrip(); }
+  function renderHome() { applyNav(); renderVehicle(); renderAttention(); renderOffers(); renderStrip(); }
 
   const offerNames = { refer: 'Refer & Earn', postpaid: 'Spiro Postpaid', spares: 'Spares Store' };
   [...cards, $('.ostrip', oStrip)].forEach(c => c.addEventListener('click', e => { e.preventDefault(); say(`${offerNames[c.dataset.offer]} opens here (next round)`); }));
@@ -328,15 +329,22 @@
     const ico = $('.ico', t);
     t.dataset.icon ||= ico.style.getPropertyValue('--icon').replace(/^url\(|\)$/g, '');
   });
+  // Bottom nav: Now (Home, Find us, Support, More) or Wallet tab (W1: Wallet in place of More, More in the top bar)
+  const navTabs = () => tabs.filter(x => x.dataset.tab !== (settings.nav === 'wallet' ? 'more' : 'wallet'));
+  function applyNav() {
+    document.documentElement.dataset.nav = settings.nav;
+    setTab(tabs.find(x => x.classList.contains('is-active')) || tabs[0]);
+  }
   function setTab(t) {
-    const i = tabs.indexOf(t);
+    const i = navTabs().indexOf(t); // -1: More opened from the top bar in W1, no tab is active
+    lozenge.classList.toggle('is-off', i < 0);
     tabs.forEach(x => {
       const on = x === t;
       x.classList.toggle('is-active', on);
       const src = on ? (x.dataset.activeIcon || x.dataset.icon) : x.dataset.icon;
       $('.ico', x).style.setProperty('--icon', `url(${src})`);
     });
-    lozenge.style.transform = `translateX(${i * 100}%)`;
+    if (i >= 0) lozenge.style.transform = `translateX(${i * 100}%)`;
   }
   // ---- Page transition (same as the CAPP build, both directions):
   // the current page shrinks a little and fades out, then the next one grows in from
@@ -370,6 +378,7 @@
   // Without this, leftover momentum (or the smooth scroll to top) re-collapses it.
   let holdOpen = false;
   tabs.forEach(t => t.addEventListener('click', () => {
+    if (t.dataset.tab === 'wallet') { say('Wallet opens here (next round)'); return; } // no wallet page yet
     holdOpen = true;
     bar.classList.remove('is-scrolled');
     const name = t.dataset.tab;
@@ -463,7 +472,8 @@
   $('#bd-show').addEventListener('click', e => say(`${e.currentTarget.dataset.plate} will show on Home (next round)`));
   $('#bd-switch').addEventListener('click', () => say('Bike switcher opens here (next round)'));
   $('#bd-pay').addEventListener('click', () => showAppOpen('pay'));
-  $$('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.tab !== 'more') closeMyBikes(); }));
+  $$('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.tab !== 'more' && t.dataset.tab !== 'wallet') closeMyBikes(); }));
+  $('#top-more').addEventListener('click', () => goTab('more')); // W1: More from the top bar opens the More page
 
   // Scrolled=true while scrolling down past the hero; expands on scroll up or near the top.
   let lastY = 0;
@@ -1054,6 +1064,7 @@
     { title: 'Bike connection', type: 'seg', key: 'connection', note: 'Offline adds the toast. Offline to Online plays Back online', options: [['online', 'Online'], ['soft', 'Offline'], ['hard', 'Hard offline']] },
     { title: 'Replay', type: 'action', items: [['backonline', 'Bike comes back online', 'Offline toast, then the green Back online toast tucks in']] },
     { title: 'For you offers', type: 'seg', key: 'offers', note: 'One offer shows the hero card', options: [['1', '1 · hero'], ['2', '2'], ['3', '3']] },
+    { title: 'Bottom nav', type: 'seg', key: 'nav', note: 'Wallet tab is W1 8361:22974', options: [['now', 'Now'], ['wallet', 'Wallet tab']] },
     { title: 'Offer strip', type: 'radio', key: 'offerStrip', note: 'Postpaid as a strip; For you drops it', options: [
       ['off', 'Off', 'Default · Home as it is'], ['attention', 'Under Needs attention', 'S1 8186:27451'],
       ['foryou', 'Under For you', 'S2 8186:27738'], ['nearby', 'Under Nearby', 'S3 8186:28013']] },

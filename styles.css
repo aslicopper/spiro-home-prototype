@@ -206,14 +206,14 @@ html, body { overflow: hidden; }
 
 /* ---------- Pressed states: soft scale 0.98 + bg/subtle on light surfaces ----------
    Press in fast (.15s), let go slowly (.45s) so the release feels soft. */
-.offer-card, .ostrip, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .fsearch,
+.offer-card, .ostrip, .top-more, .nearby-card, .view-all, .product, .chip, .lead-logo, .wallet-chip, .att-card, .strip-tile, .station-card, .topic, .tickets-chip, .fsearch,
 .fcat, .fhist, .ffilter, .fpick-opt, .fh-row, .fd-go, .fd-heart, .sv-cta, .ao-cta, .sheet-x, .fsearch-close, .fd-x, .fhistory-back {
   transition: transform .45s var(--ease-soft), background-color .4s var(--ease-soft), color .3s, border-color .3s, filter .4s var(--ease-soft), opacity .4s var(--ease-soft);
 }
 .is-pressed { transform: scale(.98); transition-duration: .15s; }
 /* Nearby card (map) only scales: no colour change. */
 .view-all.is-pressed, .product.is-pressed, .wallet-chip.is-pressed,
-.chip:not(.is-selected).is-pressed, .att-card:not(.is-danger).is-pressed, .station-card.is-pressed, .topic.is-pressed, .tickets-chip.is-pressed,
+.top-more.is-pressed, .chip:not(.is-selected).is-pressed, .att-card:not(.is-danger).is-pressed, .station-card.is-pressed, .topic.is-pressed, .tickets-chip.is-pressed,
 .fcat.is-pressed, .fhist.is-pressed, .fh-row.is-pressed, .sv-cta:not(.is-dark).is-pressed { background: var(--spiro-bg-subtle); }
 .offer-card.is-pressed, .ostrip.is-pressed { filter: brightness(.96); }
 .tab.is-pressed .ico { transform: scale(.9); transition-duration: .15s; }
@@ -982,3 +982,11 @@ html, body { overflow: hidden; }
 .ostrip-thumb img { position: absolute; left: -14px; top: -8px; width: 80px; height: auto; max-width: none; }
 .ostrip .offer-copy > * { display: block; }
 .ostrip-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
+/* Bottom nav "Wallet tab" (Explorations · Wallet in the tab bar 8361:22943, W1 8361:22974), from the settings menu.
+   Tab 4 is Wallet with the balance as its label; More moves to a 40 round button in the top bar, on the chip's surface. */
+.top-more { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--spiro-radius-pill); background: var(--spiro-bg-contrast); border: 1px solid var(--spiro-border-subtle); filter: drop-shadow(0 4px 3px rgba(15,14,37,.08)) drop-shadow(0 10px 7.5px rgba(15,14,37,.1)); }
+html:not([data-nav="wallet"]) .top-more, html:not([data-nav="wallet"]) .tab-wallet,
+html[data-nav="wallet"] .wallet-chip, html[data-nav="wallet"] .tab[data-tab="more"] { display: none; }
+.tab-lozenge.is-off { opacity: 0; }
+.tab-label { white-space: nowrap; }
